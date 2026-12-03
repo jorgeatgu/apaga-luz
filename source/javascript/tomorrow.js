@@ -6,6 +6,7 @@ import { table_price_tomorrow, remove_tables_tomorrow } from './table.js';
 import { is_week_end } from './utils.js';
 import { omie_hourly_prices } from './omie.js';
 import { initNavigation } from './navigation.js';
+import { priceStatusText } from './price-status.js';
 
 /*
 Prices are published at 20:15,
@@ -28,14 +29,6 @@ const formattedDate = tomorrow.toLocaleDateString('es-ES', options);
 // Actualizar todos los elementos que muestran la fecha
 document.querySelectorAll('.tomorrow-date').forEach(element => {
   element.textContent = formattedDate;
-});
-
-// Actualizar timestamp de última actualización
-const now = new Date();
-const hours = String(now.getHours()).padStart(2, '0');
-const minutes = String(now.getMinutes()).padStart(2, '0');
-document.querySelectorAll('.last-update-time').forEach(element => {
-  element.textContent = `${hours}:${minutes}`;
 });
 
 let user_hour = new Date().getHours();
@@ -125,7 +118,12 @@ for (let element of filter_data_tomorrow) {
 // antes de hidratar para no duplicar filas.
 remove_tables_tomorrow();
 order_table_tomorrow_by_price();
-if (its_time_to_show_the_content && check_the_day_in_data) {
+const has_tomorrow_prices =
+  its_time_to_show_the_content && check_the_day_in_data;
+document.querySelector('.price-status').textContent = priceStatusText(
+  has_tomorrow_prices ? data_source : null
+);
+if (has_tomorrow_prices) {
   container_table_tomorrow.style.display = 'grid';
   data_source_element.textContent = `Los datos de los precios son de la subasta de: ${data_source}`;
   data_source_element.style.display = 'block';
