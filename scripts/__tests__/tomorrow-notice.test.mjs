@@ -1,6 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveTomorrowSource } from '../../source/javascript/tomorrow-notice.js';
+import {
+  madridTomorrow,
+  resolveTomorrowSource,
+  tomorrowSource
+} from '../../source/javascript/tomorrow-notice.js';
 
 const tomorrow = { year: 2026, month: 9, day: 20, weekday: 0 };
 
@@ -57,4 +61,19 @@ test('nada con ficheros ausentes, vacíos o mal formados', async () => {
     ),
     null
   );
+});
+
+test('la fuente de la tabla la decide el dato: ESIOS, si no OMIE, si no nada', () => {
+  const esios = [{ day: '20/09/2026' }];
+  const esiosDeHoy = [{ day: '19/09/2026' }];
+  const omie = [{ year: '2026', month: '09', day: '20' }];
+  assert.equal(tomorrowSource(esios, omie, tomorrow), 'ESIOS');
+  assert.equal(tomorrowSource(esiosDeHoy, omie, tomorrow), 'OMIE');
+  assert.equal(tomorrowSource(esiosDeHoy, [], tomorrow), null);
+});
+
+test('mañana es el de Madrid, no el del visitante', () => {
+  // 23:30 del día 2 en Canarias, 00:30 del día 3 en Madrid.
+  const { year, month, day } = madridTomorrow(new Date('2026-12-02T23:30:00Z'));
+  assert.deepEqual([year, month, day], [2026, 12, 4]);
 });

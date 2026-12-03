@@ -38,7 +38,7 @@ const madridDateFormat = new Intl.DateTimeFormat('en-CA', {
   day: '2-digit'
 });
 
-function madridTomorrow(now = new Date()) {
+export function madridTomorrow(now = new Date()) {
   const parts = Object.fromEntries(
     madridDateFormat.formatToParts(now).map(({ type, value }) => [type, value])
   );
@@ -108,12 +108,20 @@ function omieHasTomorrow(rows, tomorrow) {
   );
 }
 
-export async function resolveTomorrowSource(tomorrow, load = fetchJson) {
-  const esios = await load('/data/tomorrow_price.json');
+// Fuente de los precios de mañana: ESIOS si ya los trae y, si no, OMIE.
+export function tomorrowSource(esios, omie, tomorrow) {
   if (esiosHasTomorrow(esios, tomorrow)) return 'ESIOS';
-  const omie = await load('/data/omie_data.json');
   if (omieHasTomorrow(omie, tomorrow)) return 'OMIE';
   return null;
+}
+
+// Igual, pero solo descarga OMIE si ESIOS aún no trae mañana.
+export async function resolveTomorrowSource(tomorrow, load = fetchJson) {
+  const esios = await load('/data/tomorrow_price.json');
+  const source = tomorrowSource(esios, null, tomorrow);
+  if (source) return source;
+  const omie = await load('/data/omie_data.json');
+  return tomorrowSource(null, omie, tomorrow);
 }
 
 function render(tomorrow, source, key) {
