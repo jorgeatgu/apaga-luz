@@ -1,5 +1,5 @@
 import './../styles/styles.css';
-import './tomorrow-notice.js';
+import { madridTomorrow, tomorrowSource } from './tomorrow-notice.js';
 import data_tomorrow from '/public/data/tomorrow_price.json';
 import data_tomorrow_omie from '/public/data/omie_data.json';
 import { table_price_tomorrow, remove_tables_tomorrow } from './table.js';
@@ -14,9 +14,14 @@ at 20:30 I publish the next day's data,
 this table will only be available until 00:00.
 */
 
-const today = new Date();
-const tomorrow = new Date();
-tomorrow.setDate(tomorrow.getDate() + 1);
+// Mañana en Madrid, también para quien entra desde otra zona horaria.
+const madrid_tomorrow = madridTomorrow();
+const tomorrow = new Date(
+  madrid_tomorrow.year,
+  madrid_tomorrow.month - 1,
+  madrid_tomorrow.day,
+  12
+);
 
 const options = {
   weekday: 'long',
@@ -31,42 +36,19 @@ document.querySelectorAll('.tomorrow-date').forEach(element => {
   element.textContent = formattedDate;
 });
 
-let user_hour = new Date().getHours();
-let user_minutes = new Date().getMinutes();
-user_hour = user_hour < 10 ? `0${user_hour}` : user_hour;
-user_minutes = user_minutes < 10 ? `0${user_minutes}` : user_minutes;
-const EIGHT_TWENTY = 1220;
-const QUARTER_PAST_ONE = 790;
+// La fuente la decide el dato, no el reloj (misma regla que el plugin de build).
+const data_source = tomorrowSource(
+  data_tomorrow,
+  data_tomorrow_omie,
+  madrid_tomorrow
+);
 
-const get_day_from_data_omie = +data_tomorrow_omie[0].day;
-const get_month_from_data_omie = +data_tomorrow_omie[0].month;
-const get_day_from_data_esios = +data_tomorrow[0].day.split('/')[0];
-const get_month_from_data_esios = +data_tomorrow[0].day.split('/')[1];
-
-const its_time_to_show_the_data_from_esios =
-  user_hour * 60 + +user_minutes >= EIGHT_TWENTY && user_hour < 24;
-const its_time_to_show_the_content =
-  user_hour * 60 + +user_minutes >= QUARTER_PAST_ONE && user_hour < 24;
-
-const get_day_from_data = its_time_to_show_the_data_from_esios
-  ? get_day_from_data_esios
-  : get_day_from_data_omie;
-const get_month_from_data = its_time_to_show_the_data_from_esios
-  ? get_month_from_data_esios
-  : get_month_from_data_omie;
-
-const check_the_day_in_data =
-  get_day_from_data === tomorrow.getDate() &&
-  get_month_from_data === tomorrow.getMonth() + 1;
-
-let filter_data_tomorrow_omie = omie_hourly_prices(data_tomorrow_omie);
-
-let filter_data_tomorrow = its_time_to_show_the_data_from_esios
-  ? data_tomorrow
-  : filter_data_tomorrow_omie;
+let filter_data_tomorrow =
+  data_source === 'ESIOS'
+    ? data_tomorrow
+    : omie_hourly_prices(data_tomorrow_omie);
 
 const data_source_element = document.getElementById('table-next-day-data');
-const data_source = its_time_to_show_the_data_from_esios ? 'ESIOS' : 'OMIE';
 
 filter_data_tomorrow = filter_data_tomorrow.sort(
   ({ price: a }, { price: b }) => a - b
@@ -118,12 +100,9 @@ for (let element of filter_data_tomorrow) {
 // antes de hidratar para no duplicar filas.
 remove_tables_tomorrow();
 order_table_tomorrow_by_price();
-const has_tomorrow_prices =
-  its_time_to_show_the_content && check_the_day_in_data;
-document.querySelector('.price-status').textContent = priceStatusText(
-  has_tomorrow_prices ? data_source : null
-);
-if (has_tomorrow_prices) {
+document.querySelector('.price-status').textContent =
+  priceStatusText(data_source);
+if (data_source) {
   container_table_tomorrow.style.display = 'grid';
   data_source_element.textContent = `Los datos de los precios son de la subasta de: ${data_source}`;
   data_source_element.style.display = 'block';
