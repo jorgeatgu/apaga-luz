@@ -13,7 +13,11 @@ const page = readFileSync(
 function statusLine(estado) {
   const ctx = {
     hoy: { hayDatos: false },
-    manana: { estado, hayDatos: estado !== 'A', fechaLarga: 'viernes 4 de diciembre' }
+    manana: {
+      estado,
+      hayDatos: estado !== 'A',
+      fechaLarga: 'viernes 4 de diciembre'
+    }
   };
   const html = applyPlaceholders(page, ctx, () => {});
   const [, block] = html.match(
@@ -44,4 +48,16 @@ test('al hidratar, el estado sale de la fuente de la tabla que se muestra', () =
   assert.equal(priceStatusText('ESIOS'), 'Precios definitivos de ESIOS');
   assert.equal(priceStatusText('OMIE'), 'Precios provisionales de OMIE');
   assert.equal(priceStatusText(null), 'Precios todavía sin publicar');
+});
+
+test('el HTML del build y la hidratación usan los mismos textos', () => {
+  for (const [estado, source] of [
+    ['A', null],
+    ['B', 'OMIE'],
+    ['C', 'ESIOS']
+  ]) {
+    assert.ok(
+      statusLine(estado).startsWith(`${priceStatusText(source)} para el `)
+    );
+  }
 });
