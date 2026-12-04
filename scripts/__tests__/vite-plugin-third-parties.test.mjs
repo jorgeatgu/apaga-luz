@@ -138,13 +138,13 @@ test('anti-copias: nombrar Google Analytics en el texto no cuenta como copia', (
   assert.deepEqual(findThirdPartyCopies(html), []);
 });
 
-test('vite.config.js registra el plugin y las 42 entradas quedan con una inyección, 41 con AdSense', () => {
+test('vite.config.js registra el plugin y las 43 entradas quedan con una inyección, 42 con AdSense', () => {
   assert.ok(
     config.plugins.some(plugin => plugin.name === 'third-parties'),
     'el plugin no está en vite.config.js'
   );
   const entries = Object.values(config.build.rollupOptions.input);
-  assert.equal(entries.length, 42);
+  assert.equal(entries.length, 43);
 
   const withAdsense = [];
   for (const entry of entries) {
@@ -158,6 +158,6 @@ test('vite.config.js registra el plugin y las 42 entradas quedan con una inyecci
       withAdsense.push(entry);
     }
   }
-  assert.equal(withAdsense.length, 41);
+  assert.equal(withAdsense.length, 42);
   assert.ok(!withAdsense.includes('politica-de-privacidad/index.html'));
 });
