@@ -38,7 +38,7 @@
         "npm:terser@^5.39.0",
         "npm:vanillajs-datepicker@^1.2.0",
         "npm:vercel@^41.7.8",
-        "npm:vite@6.4.3",
+        "npm:vite@6.4.5",
         "npm:web-vitals@5.3.0"
       ]
     }
