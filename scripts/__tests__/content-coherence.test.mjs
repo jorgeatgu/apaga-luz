@@ -72,3 +72,88 @@ test('ningún rel contiene dofollow, que no es un valor real', () => {
     []
   );
 });
+
+// --- Home (Sprint 08, fase 1) ---
+
+const home = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+
+// Cifras respaldadas (GLOSSARY.md) que cada página puede mostrar en su texto
+// visible: salen de nuestros datos o de una fuente enlazada. La home no tiene
+// ninguna.
+const CIFRAS_RESPALDADAS = {
+  'index.html': []
+};
+
+// HTML del <body> sin <script>, <style> ni comentarios: lo que se ve, con sus
+// etiquetas. Los placeholders <!--dd:…--> son comentarios; su texto por
+// defecto queda fuera de ellos y cuenta como visible.
+function visibleHtml(html) {
+  const body = html.match(/<body[^>]*>([\s\S]*)<\/body>/i)?.[1] ?? '';
+  return body
+    .replace(/<script\b[\s\S]*?<\/script>/gi, '')
+    .replace(/<style\b[\s\S]*?<\/style>/gi, '')
+    .replace(/<!--[\s\S]*?-->/g, '');
+}
+
+const visibleText = html =>
+  visibleHtml(html)
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;|&#160;/gi, ' ')
+    .replace(/&#37;|&percnt;/gi, '%')
+    .replace(/\s+/g, ' ');
+
+function hostnameOf(href) {
+  try {
+    return new URL(href, 'https://www.apaga-luz.com/').hostname;
+  } catch {
+    return '';
+  }
+}
+
+test('la home no muestra ningún porcentaje fuera de las cifras respaldadas', () => {
+  const percentages = [
+    ...visibleText(home).matchAll(/\d+(?:[.,]\d+)?\s?%/g)
+  ].map(([match]) => match);
+
+  assert.deepEqual(
+    percentages.filter(p => !CIFRAS_RESPALDADAS['index.html'].includes(p)),
+    []
+  );
+});
+
+test('la home enlaza de forma visible a ESIOS y a OMIE', () => {
+  const visibleLinks = [
+    ...visibleHtml(home).matchAll(/<a\s[^>]*>([\s\S]*?)<\/a>/gi)
+  ]
+    .filter(([, text]) => text.replace(/<[^>]+>/g, '').trim() !== '')
+    .map(([tag]) => hostnameOf(attr(tag, 'href') ?? ''));
+
+  for (const domain of ['esios.ree.es', 'omie.es']) {
+    assert.ok(
+      visibleLinks.some(host => host === domain || host.endsWith(`.${domain}`)),
+      `falta un enlace visible a ${domain}`
+    );
+  }
+});
+
+test('ningún enlace de la home apunta a desokupa', () => {
+  const hrefs = [...home.matchAll(/\shref\s*=\s*["']([^"']*)["']/gi)]
+    .map(([, href]) => href)
+    .filter(href => /desokupa/i.test(href));
+
+  assert.deepEqual(hrefs, []);
+});
+
+test('el JSON-LD de la home no se presenta como «Dataset oficial»', () => {
+  const jsonLd = [
+    ...home.matchAll(
+      /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi
+    )
+  ].map(([, json]) => json);
+
+  assert.ok(jsonLd.length > 0, 'no se ha encontrado JSON-LD en la home');
+  assert.deepEqual(
+    jsonLd.filter(json => /Dataset oficial/i.test(json)),
+    []
+  );
+});
