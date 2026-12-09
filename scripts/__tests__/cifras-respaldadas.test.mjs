@@ -1,0 +1,88 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { cifrasRespaldadas } from '../cifras-respaldadas.mjs';
+
+// Fixture de dos semanas, del lunes 2 al domingo 15 de noviembre de 2026, con
+// pocas horas por día (el método es la media simple de las horas de cada día).
+// Resultado calculado a mano:
+//   media diaria: lunes 140 y 140; martes a viernes 100 (semana 1) y 120
+//   (semana 2); sábado 60 y 80; domingo 55 y 55.
+//   media por día: lunes 140; martes a viernes 110; sábado 70; domingo 55.
+//   media de lunes a viernes (los 10 días): (2·140 + 4·100 + 4·120) / 10 = 116.
+//   diferencia: lunes 140/116 − 1 = +20,69 % → +21; martes a viernes
+//   110/116 − 1 = −5,17 % → −5; sábado 70/116 − 1 = −39,66 % → −40;
+//   domingo 55/116 − 1 = −52,59 % → −53.
+const day = (dia, ...precios) =>
+  precios.map((precio, i) => ({
+    dia,
+    hora: `${String(i).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`,
+    precio
+  }));
+
+const rows = [
+  // Fuera del periodo, por los dos lados: no cuentan.
+  ...day('01/11/2026', 999, 999),
+  ...day('16/11/2026', 999),
+  // Semana 1
+  ...day('02/11/2026', 130, 150), // lunes, 140
+  ...day('03/11/2026', 90, 110), // martes, 100
+  ...day('04/11/2026', 100, 100, 100), // miércoles, 100
+  ...day('05/11/2026', 80, 120), // jueves, 100
+  ...day('06/11/2026', 100), // viernes, 100
+  ...day('07/11/2026', 50, 70), // sábado, 60
+  ...day('08/11/2026', 55, 55), // domingo, 55
+  // Semana 2
+  ...day('09/11/2026', 140, 140), // lunes, 140
+  ...day('10/11/2026', 110, 130), // martes, 120
+  ...day('11/11/2026', 120, 120), // miércoles, 120
+  ...day('12/11/2026', 100, 140), // jueves, 120
+  ...day('13/11/2026', 120, 120, 120), // viernes, 120
+  ...day('14/11/2026', 80), // sábado, 80
+  ...day('15/11/2026', 50, 60) // domingo, 55
+];
+
+const periodo = { desde: '2026-11-02', hasta: '2026-11-15' };
+
+test('calcula la media de cada día de la semana y su diferencia frente a la media de lunes a viernes', () => {
+  const result = cifrasRespaldadas(rows, periodo);
+
+  assert.equal(result.desde, '2026-11-02');
+  assert.equal(result.hasta, '2026-11-15');
+  assert.equal(result.diasConDatos, 14);
+  assert.deepEqual(result.diasSinDatos, []);
+  assert.equal(result.mediaLaborable, 116);
+  assert.deepEqual(
+    result.porDia.map(({ dia, dias, media, diferencia }) => ({
+      dia,
+      dias,
+      media,
+      diferencia
+    })),
+    [
+      { dia: 'lunes', dias: 2, media: 140, diferencia: 21 },
+      { dia: 'martes', dias: 2, media: 110, diferencia: -5 },
+      { dia: 'miércoles', dias: 2, media: 110, diferencia: -5 },
+      { dia: 'jueves', dias: 2, media: 110, diferencia: -5 },
+      { dia: 'viernes', dias: 2, media: 110, diferencia: -5 },
+      { dia: 'sábado', dias: 2, media: 70, diferencia: -40 },
+      { dia: 'domingo', dias: 2, media: 55, diferencia: -53 }
+    ]
+  );
+});
+
+test('una hora repetida no cuenta dos veces y un día sin datos se señala', () => {
+  const result = cifrasRespaldadas(
+    [
+      ...day('02/11/2026', 130, 150),
+      ...day('02/11/2026', 130), // 00-01 repetida
+      ...day('03/11/2026', 100)
+      // falta el miércoles 4
+    ],
+    { desde: '2026-11-02', hasta: '2026-11-04' }
+  );
+
+  assert.equal(result.diasConDatos, 2);
+  assert.deepEqual(result.diasSinDatos, ['2026-11-04']);
+  assert.equal(result.porDia[0].media, 140);
+  assert.equal(result.mediaLaborable, 120);
+});
