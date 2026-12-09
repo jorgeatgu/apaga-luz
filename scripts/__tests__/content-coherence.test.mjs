@@ -94,16 +94,8 @@ const CIFRAS_RESPALDADAS = {
     // (Sprint 08, fase 4). Se recalculan una vez al año con el script.
     { cifra: '2 %', fuente: `lunes (+2 %) y jueves (−2 %), ${PERIODO_MANANA}` },
     { cifra: '28 %', fuente: `sábado y domingo (−28 %), ${PERIODO_MANANA}` },
-    // No son datos: un consejo y un ejemplo de cálculo con números puestos.
-    { cifra: '80%', fuente: 'consejo de carga del coche eléctrico, no un dato' },
-    {
-      cifra: '0.12€',
-      fuente: 'ejemplo de cálculo de la FAQ del ahorro mensual, no un dato (fase 9)'
-    },
-    {
-      cifra: '24€',
-      fuente: 'ejemplo de cálculo de la FAQ del ahorro mensual, no un dato (fase 9)'
-    }
+    // No es un dato: un consejo de carga.
+    { cifra: '80%', fuente: 'consejo de carga del coche eléctrico, no un dato' }
   ]
 };
 
