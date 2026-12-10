@@ -76,13 +76,30 @@ test('ningún rel contiene dofollow, que no es un valor real', () => {
 // --- Home (Sprint 08, fase 1) ---
 
 const home = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+const manana = readFileSync(
+  new URL('../../precio-luz-manana/index.html', import.meta.url),
+  'utf8'
+);
 
 // Cifras respaldadas (GLOSSARY.md) que cada página puede mostrar en su texto
-// visible: salen de nuestros datos o de una fuente enlazada. La home no tiene
-// ninguna.
+// visible: salen de nuestros datos o de una fuente enlazada, y cada una lleva
+// de dónde sale. La home no tiene ninguna.
+const PERIODO_MANANA =
+  'scripts/cifras-respaldadas.mjs sobre public/data/all_prices.json, ' +
+  'entre diciembre de 2025 y noviembre de 2026';
 const CIFRAS_RESPALDADAS = {
-  'index.html': []
+  'index.html': [],
+  'precio-luz-manana/index.html': [
+    // Precio medio por día de la semana frente a la media de lunes a viernes
+    // (Sprint 08, fase 4). Se recalculan una vez al año con el script.
+    { cifra: '2 %', fuente: `lunes (+2 %) y jueves (−2 %), ${PERIODO_MANANA}` },
+    { cifra: '28 %', fuente: `sábado y domingo (−28 %), ${PERIODO_MANANA}` },
+    // No es un dato: un consejo de carga.
+    { cifra: '80%', fuente: 'consejo de carga del coche eléctrico, no un dato' }
+  ]
 };
+
+const cifras = page => CIFRAS_RESPALDADAS[page].map(({ cifra }) => cifra);
 
 // HTML del <body> sin <script>, <style> ni comentarios: lo que se ve, con sus
 // etiquetas. Los placeholders <!--dd:…--> son comentarios; su texto por
@@ -116,7 +133,7 @@ test('la home no muestra ningún porcentaje fuera de las cifras respaldadas', ()
   ].map(([match]) => match);
 
   assert.deepEqual(
-    percentages.filter(p => !CIFRAS_RESPALDADAS['index.html'].includes(p)),
+    percentages.filter(p => !cifras('index.html').includes(p)),
     []
   );
 });
@@ -156,4 +173,37 @@ test('el JSON-LD de la home no se presenta como «Dataset oficial»', () => {
     jsonLd.filter(json => /Dataset oficial/i.test(json)),
     []
   );
+});
+
+// --- Mañana (Sprint 08, fase 4) ---
+
+test('mañana no muestra ningún porcentaje ni importe en euros fuera de las cifras respaldadas', () => {
+  const text = visibleText(manana);
+  const percentages = [...text.matchAll(/\d+(?:[.,]\d+)?\s?%/g)];
+  // Importes en euros, sin contar los precios en €/kWh
+  const euros = [
+    ...text.matchAll(/\d+(?:[.,]\d+)?\s?(?:€|euros?\b)(?!\s*\/\s*kWh)/gi)
+  ];
+
+  assert.deepEqual(
+    [...percentages, ...euros]
+      .map(([match]) => match)
+      .filter(cifra => !cifras('precio-luz-manana/index.html').includes(cifra)),
+    []
+  );
+});
+
+test('mañana enlaza de forma visible a ESIOS y a OMIE', () => {
+  const visibleLinks = [
+    ...visibleHtml(manana).matchAll(/<a\s[^>]*>([\s\S]*?)<\/a>/gi)
+  ]
+    .filter(([, text]) => text.replace(/<[^>]+>/g, '').trim() !== '')
+    .map(([tag]) => hostnameOf(attr(tag, 'href') ?? ''));
+
+  for (const domain of ['esios.ree.es', 'omie.es']) {
+    assert.ok(
+      visibleLinks.some(host => host === domain || host.endsWith(`.${domain}`)),
+      `falta un enlace visible a ${domain}`
+    );
+  }
 });
