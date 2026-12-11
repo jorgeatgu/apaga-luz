@@ -210,3 +210,52 @@ test('atribución incompleta: mismos valores por defecto que la medición anteri
     }
   );
 });
+
+// Nodos falsos con lo que lee el selector de web-vitals: tipo, nombre, id, clases y padre.
+function fakeNode(nodeName, { id = '', classes = [], parent = null } = {}) {
+  return { nodeType: 1, nodeName, id, classList: classes, parentNode: parent };
+}
+const DOCUMENT = { nodeType: 9, nodeName: '#document' };
+
+test('INP sin objetivo: el selector sale del click del mismo frame, con el formato de web-vitals', () => {
+  // En /precio-luz-manana/ Chromium deja vacío el `target` de pointerdown y pointerup (la página no
+  // tiene manejadores de puntero) y web-vitals se queda sin objetivo; el click sí lo trae.
+  const html = fakeNode('HTML', { parent: DOCUMENT });
+  const body = fakeNode('BODY', { classes: ['container-table'], parent: html });
+  const main = fakeNode('MAIN', { parent: body });
+  const { library, callbacks } = fakeLibrary();
+  const { sent, send } = spySend();
+  startFieldMetrics({ ...library, send, location: PROD });
+
+  callbacks.INP({
+    ...INP,
+    attribution: {
+      ...INP.attribution,
+      interactionTarget: '',
+      processedEventEntries: [
+        { name: 'pointerdown', target: null },
+        { name: 'pointerup', target: null },
+        { name: 'click', target: main }
+      ]
+    }
+  });
+
+  assert.equal(sent[0].params.metric_target, 'html>body.container-table>main');
+});
+
+test('INP sin objetivo y sin ninguna entrada con objetivo: unknown', () => {
+  const { library, callbacks } = fakeLibrary();
+  const { sent, send } = spySend();
+  startFieldMetrics({ ...library, send, location: PROD });
+
+  callbacks.INP({
+    ...INP,
+    attribution: {
+      ...INP.attribution,
+      interactionTarget: '',
+      processedEventEntries: [{ name: 'pointerdown', target: null }]
+    }
+  });
+
+  assert.equal(sent[0].params.metric_target, 'unknown');
+});
