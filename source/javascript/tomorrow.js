@@ -144,35 +144,15 @@ function order_table_tomorrow_by_hour() {
   );
 }
 
-// Usar debounce para mejorar INP
-function debounce(func, delay) {
-  let timeoutId;
-  return function (...args) {
-    clearTimeout(timeoutId);
-    timeoutId = setTimeout(() => func.apply(this, args), delay);
-  };
-}
-
-const debouncedOrderByPrice = debounce(() => {
-  requestAnimationFrame(() => {
-    remove_tables_tomorrow();
-    order_table_tomorrow_by_price();
-  });
-}, 200);
-
-const debouncedOrderByHour = debounce(() => {
-  requestAnimationFrame(() => {
-    remove_tables_tomorrow();
-    order_table_tomorrow_by_hour();
-  });
-}, 200);
-
-document
-  .getElementById('order-price-next')
-  .addEventListener('click', debouncedOrderByPrice, { passive: true });
-document
-  .getElementById('order-hour-next')
-  .addEventListener('click', debouncedOrderByHour, { passive: true });
+// Ordenar y pintar en el mismo handler: la tabla ordenada sale en el frame del toque.
+document.getElementById('order-price-next').addEventListener('click', () => {
+  remove_tables_tomorrow();
+  order_table_tomorrow_by_price();
+});
+document.getElementById('order-hour-next').addEventListener('click', () => {
+  remove_tables_tomorrow();
+  order_table_tomorrow_by_hour();
+});
 
 const text_whatsApp = `whatsapp://send?text=Aquí puedes consultar el precio de la luz de mañana ${tomorrow.toLocaleDateString(
   'es-ES',
