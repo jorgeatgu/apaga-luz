@@ -210,3 +210,114 @@ test('atribución incompleta: mismos valores por defecto que la medición anteri
     }
   );
 });
+
+// Nodos falsos con lo que lee el selector de web-vitals: tipo, nombre, id, clases y padre.
+function fakeNode(
+  nodeName,
+  { id = '', classes = [], parent = null, isConnected = true } = {}
+) {
+  return {
+    nodeType: 1,
+    nodeName,
+    id,
+    classList: classes,
+    parentNode: parent,
+    isConnected
+  };
+}
+const DOCUMENT = { nodeType: 9, nodeName: '#document' };
+
+test('INP sin objetivo: el selector sale del click del mismo frame, con el formato de web-vitals', () => {
+  // En /precio-luz-manana/ Chromium deja vacío el `target` de pointerdown y pointerup (la página no
+  // tiene manejadores de puntero) y web-vitals se queda sin objetivo; el click sí lo trae.
+  const html = fakeNode('HTML', { parent: DOCUMENT });
+  const body = fakeNode('BODY', { classes: ['container-table'], parent: html });
+  const main = fakeNode('MAIN', { parent: body });
+  const { library, callbacks } = fakeLibrary();
+  const { sent, send } = spySend();
+  startFieldMetrics({ ...library, send, location: PROD });
+
+  callbacks.INP({
+    ...INP,
+    attribution: {
+      ...INP.attribution,
+      interactionTarget: '',
+      processedEventEntries: [
+        { name: 'pointerdown', target: null },
+        { name: 'pointerup', target: null },
+        { name: 'click', target: main }
+      ]
+    }
+  });
+
+  assert.equal(sent[0].params.metric_target, 'html>body.container-table>main');
+});
+
+test('INP sin objetivo y sin ninguna entrada con objetivo: unknown', () => {
+  const { library, callbacks } = fakeLibrary();
+  const { sent, send } = spySend();
+  startFieldMetrics({ ...library, send, location: PROD });
+
+  callbacks.INP({
+    ...INP,
+    attribution: {
+      ...INP.attribution,
+      interactionTarget: '',
+      processedEventEntries: [{ name: 'pointerdown', target: null }]
+    }
+  });
+
+  assert.equal(sent[0].params.metric_target, 'unknown');
+});
+
+test('INP sin objetivo cuyo nodo ya no está en el DOM: unknown, no un selector a medias', () => {
+  // Al ordenar mañana se borran las filas; el selector se calcula al enviar, con la página oculta.
+  const cell = fakeNode('SPAN', { isConnected: false });
+  const { library, callbacks } = fakeLibrary();
+  const { sent, send } = spySend();
+  startFieldMetrics({ ...library, send, location: PROD });
+
+  callbacks.INP({
+    ...INP,
+    attribution: {
+      ...INP.attribution,
+      interactionTarget: '',
+      processedEventEntries: [{ name: 'click', target: cell }]
+    }
+  });
+
+  assert.equal(sent[0].params.metric_target, 'unknown');
+});
+
+test('el selector de respaldo para en el primer #id y no pasa de 100 caracteres, como web-vitals', () => {
+  const html = fakeNode('HTML', { parent: DOCUMENT });
+  const section = fakeNode('SECTION', { id: 'tabla', parent: html });
+  const button = fakeNode('BUTTON', {
+    classes: ['btn-order'],
+    parent: section
+  });
+  const longClasses = Array.from({ length: 12 }, (_, i) => `clase-larga-${i}`);
+  const deep = fakeNode('DIV', {
+    classes: ['b'],
+    parent: fakeNode('DIV', { classes: longClasses, parent: html })
+  });
+
+  const sentFor = target => {
+    const { library, callbacks } = fakeLibrary();
+    const { sent, send } = spySend();
+    startFieldMetrics({ ...library, send, location: PROD });
+    callbacks.INP({
+      ...INP,
+      attribution: {
+        ...INP.attribution,
+        interactionTarget: '',
+        processedEventEntries: [{ name: 'click', target }]
+      }
+    });
+    return sent[0].params.metric_target;
+  };
+
+  assert.equal(sentFor(button), '#tabla>button.btn-order');
+  // El padre con clases largas no cabe: se queda solo la parte que entra.
+  assert.equal(sentFor(deep), 'div.b');
+});
