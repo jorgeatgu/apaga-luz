@@ -207,3 +207,65 @@ test('mañana enlaza de forma visible a ESIOS y a OMIE', () => {
     );
   }
 });
+
+// --- Home, recorte (Sprint 08, fase 5) ---
+
+const plain = html =>
+  html
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;|&#160;/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+function jsonLdOf(html) {
+  return [
+    ...html.matchAll(
+      /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi
+    )
+  ].map(([, json]) => JSON.parse(json));
+}
+
+test('cada pregunta del FAQPage de la home tiene su H2 o H3 visible y su respuesta es un párrafo visible', () => {
+  const faq = jsonLdOf(home).find(block => block['@type'] === 'FAQPage');
+  assert.ok(faq, 'no se ha encontrado el FAQPage de la home');
+
+  const visible = visibleHtml(home);
+  const headings = [...visible.matchAll(/<h[23]\b[^>]*>([\s\S]*?)<\/h[23]>/gi)]
+    .map(([, text]) => plain(text));
+  const paragraphs = [...visible.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)]
+    .map(([, text]) => plain(text));
+
+  for (const question of faq.mainEntity) {
+    assert.ok(
+      headings.includes(question.name),
+      `«${question.name}» no tiene un H2 ni un H3 visible con el mismo texto`
+    );
+    assert.ok(
+      paragraphs.includes(plain(question.acceptedAnswer.text)),
+      `la respuesta de «${question.name}» no es un párrafo visible de la home`
+    );
+  }
+});
+
+test('la home tiene 6 tarjetas del blog, sin extracto ni enlace repetido, y una es la de Airbnb', () => {
+  const cards = [...home.matchAll(/<a\s[^>]*class=["']blog-card[ "'][^>]*>/gi)]
+    .map(([tag]) => attr(tag, 'href'));
+
+  assert.equal(cards.length, 6);
+  assert.equal(new Set(cards).size, cards.length, 'hay tarjetas con el mismo href');
+  assert.ok(cards.includes('/noticias/sincronizar-calendario-airbnb/'));
+  assert.doesNotMatch(home, /blog-card-(?:text|excerpt)/);
+});
+
+// Contenido de apoyo de la home: los <p data-apoyo>. Solo vigila los bloques
+// marcados; un párrafo de apoyo nuevo sin la marca se le escapa.
+const PRESUPUESTO_APOYO = 200;
+
+test(`el contenido de apoyo de la home no pasa de ${PRESUPUESTO_APOYO} palabras`, () => {
+  const blocks = [...visibleHtml(home).matchAll(/<p\b[^>]*\sdata-apoyo\b[^>]*>([\s\S]*?)<\/p>/gi)]
+    .map(([, text]) => plain(text));
+  const words = blocks.join(' ').split(/\s+/).filter(Boolean).length;
+
+  assert.ok(blocks.length >= 3, `solo hay ${blocks.length} bloques con data-apoyo`);
+  assert.ok(words <= PRESUPUESTO_APOYO, `${words} palabras de apoyo`);
+});

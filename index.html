@@ -191,7 +191,6 @@
       "cssSelector": [
         ".blog-grid-element-title",
         ".definition-snippet",
-        ".blog-grid-element-text",
         ".section-subtitle"
       ]
     },
@@ -200,7 +199,10 @@
       "name": "Precios PVPC de la electricidad por horas en España",
       "description": "Precios PVPC de la electricidad por hora del día en curso en España, tomados de ESIOS (Red Eléctrica)",
       "temporal": "Diario",
-      "spatialCoverage": "España",
+      "spatialCoverage": {
+        "@type": "Place",
+        "name": "España"
+      },
       "variableMeasured": [
         "Precio PVPC actual (€/kWh)",
         "Hora del día",
@@ -225,38 +227,23 @@
     "@context": "https://schema.org",
     "@type": "FAQPage",
     "mainEntity": [{
-        "@type": "Question",
-        "name": "¿A qué hora es más barata la luz hoy?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Las horas donde cuesta menos la luz suelen ser la madrugada y algunas horas del mediodía. Sin embargo, esto cambia diariamente; por ello, nuestro servicio te permite consultar las tarifas en tiempo real y ajustar el consumo según la información actualizada."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "¿Cómo puedo ahorrar en mi factura de la luz?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Para ahorrar en tu factura de luz, puedes: 1) Utilizar los electrodomésticos en las horas donde la electricidad es más barata (consulta nuestra tabla diaria), 2) Verificar que tu tarifa se ajusta a tus necesidades de consumo, 3) Optimizar el uso de la calefacción y aire acondicionado, y 4) Considerar el cambio a electrodomésticos más eficientes energéticamente."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "¿Qué significa PVPC en el precio de la luz?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "PVPC (Precio Voluntario para el Pequeño Consumidor) es la tarifa regulada por el gobierno español para suministros eléctricos con potencia contratada igual o inferior a 10 kW. Esta tarifa se actualiza cada hora y está directamente vinculada al precio del mercado mayorista de electricidad."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "¿Por qué fluctúa tanto el precio de la electricidad?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "El precio de la electricidad fluctúa debido a múltiples factores: demanda energética, disponibilidad de fuentes renovables, costes de producción, precio de combustibles como el gas natural, y las condiciones del mercado energético internacional. Por ello, es importante consultar precios actualizados para optimizar tu consumo."
-        }
+      "@type": "Question",
+      "name": "¿A qué hora es más barata la luz hoy?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "La luz suele ser más barata de madrugada y, los días con mucha producción solar, en las horas centrales del día. Las más caras suelen caer al final de la tarde y por la noche. Como el precio cambia cada día, la tabla de esta página marca las horas más baratas y más caras de hoy con los datos de ESIOS."
       }
-    ]
+    }]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Apaga-luz",
+    "url": "https://www.apaga-luz.com",
+    "logo": "https://www.apaga-luz.com/apple-touch-icon.png",
+    "sameAs": ["https://github.com/jorgeatgu/apaga-luz"]
   }
   </script>
   <script type="application/ld+json">
@@ -390,37 +377,6 @@
           </div>
           <a class="btn-whatsapp" id="btn-whatsapp-avg" href=""><i class="icon-whatsapp"></i><span class="btn-whatsapp-text">Compartir por WhatsApp</span></a>
         </section>
-        <section class="container-best-hours">
-          <div class="container-cheap">
-            <h2 class="section-subtitle">¿Cómo aprovechar las horas más baratas de la luz hoy?</h2>
-            <div class="best-hours-usage-grid">
-              <div class="best-hours-usage-item">
-                <h3>Electrodomésticos recomendados en horas valle</h3>
-                <p>Aprovecha las horas de precio más bajo (franja valle) para utilizar estos electrodomésticos de alto consumo:</p>
-                <ul>
-                  <li><strong>Lavadora y secadora</strong>: Pueden consumir entre 1-2 kWh por ciclo</li>
-                  <li><strong>Lavavajillas</strong>: Aproximadamente 1-1.5 kWh por ciclo</li>
-                  <li><strong>Horno eléctrico</strong>: Entre 1-2 kWh por hora de uso</li>
-                  <li><strong>Plancha</strong>: Alrededor de 1 kWh por hora</li>
-                </ul>
-                <p>Para una planificación más efectiva, puedes consultar el <a href="/precio-luz-manana/">precio de la luz mañana</a> y optimizar tu consumo del día siguiente.</p>
-                </ul>
-              </div>
-              <div class="best-hours-usage-item">
-                <h3>Programación inteligente</h3>
-                <p>Muchos electrodomésticos modernos incluyen funciones de programación que te permiten configurarlos para iniciar durante las horas de menor coste. Revisa si tus electrodomésticos cuentan con estas funciones:</p>
-                <ul>
-                  <li>Programación diferida en lavadoras</li>
-                  <li>Temporizadores en calentadores de agua</li>
-                  <li>Sistemas de climatización programables</li>
-                </ul>
-                <p>Recuerda que el ahorro acumulado a lo largo del mes puede suponer una diferencia significativa en tu factura.</p>
-              </div>
-            </div>
-            <p class="post-text">Conocer los precios por hora te permite ahorrar en tu factura si concentras el consumo de mayor potencia en las horas más económicas. Para aprovechar al máximo estas tarifas, es importante entender que el precio varía constantemente a lo largo del día. Complementa esta información con el <a href="/precio-luz-manana/">precio de la luz mañana</a> y maximiza tu ahorro energético.</p>
-            <p><a href="/precio-luz-manana/" class="btn-order btn-newsletter">Ver precio luz mañana y planificar ahorro</a></p>
-          </div>
-        </section>
         <a href="/precio-luz-manana/" id="button-prices-next-day"></a>
         <section class="container-cheap">
           <h2 class="section-subtitle">Precio de la luz hoy por compañía</h2>
@@ -455,10 +411,8 @@
             <div class="container-table-price-right">
             </div>
           </article>
-          <p>Con toda la fluctuación que tenemos en el mercado mayorista de la electricidad en España, es esencial consultar el <strong>precio luz hoy</strong> por hora, especialmente si tienes tarifa PVPC y quieres gestionar eficientemente tus recursos. El precio kWh actual varía según las subastas de <a href="https://www.omie.es/"><strong>OMIE</strong></a> (Operador del Mercado Ibérico de Energía), por lo que programar electrodomésticos en las horas más baratas de hoy puede generar ahorros significativos.
-            Por eso, nuestra plataforma te muestra el precio electricidad en tiempo real para cada hora del día actual. Los datos provienen de <a href="https://www.esios.ree.es/es/pvpc"><strong>ESIOS</strong></a> (Sistema de Información del Operador del Sistema), el sistema oficial de Red Eléctrica de España, ayudándote a identificar los mejores momentos para consumir electricidad según los datos PVPC actualizados. Para una visión completa, también consulta el <a href="/precio-luz-manana/">precio de la luz mañana</a> y planifica tu consumo con antelación.</p>
-          <p class="post-text"><strong>Precio luz en Canarias:</strong> Los precios PVPC mostrados corresponden a la Península y Baleares. En Canarias, el horario de la luz tiene una diferencia de -1 hora respecto a la Península, por lo que las franjas horarias más baratas se desplazan una hora hacia atrás.</p>
-          <p class="blog-grid-element-text">Apaga Luz te muestra el <strong>precio de la luz hoy</strong> hora a hora de forma sencilla. Consulta la <strong>tarifa luz hoy</strong> y descubre cuándo es más barato poner la lavadora o el lavavajillas. Además, te mostramos una tabla con el precio electricidad por franjas horarias, separando las horas más baratas de las más caras.</p>
+          <p class="post-text" data-apoyo>Los precios de la tabla son los del PVPC de la Península y Baleares, que publica <a href="https://www.esios.ree.es/es/pvpc"><strong>ESIOS</strong></a>, de Red Eléctrica, a partir del mercado mayorista de <a href="https://www.omie.es/"><strong>OMIE</strong></a>. En <strong>Canarias</strong> el horario va una hora por detrás del peninsular, así que las franjas se desplazan una hora hacia atrás. Para planificar el día siguiente, consulta el <a href="/precio-luz-manana/">precio de la luz mañana</a>.</p>
+          <p class="post-text" data-apoyo>Qué electrodomésticos conviene poner en las horas baratas, y cuáles evitar en las caras, lo tienes en <a href="/noticias/mejores-horas-electrodomesticos/">las mejores y peores horas para usar electrodomésticos</a>.</p>
         </article>
         <article class="sponsor-card">
           <p class="sponsor-card-text">Puedes apoyar económicamente este proyecto en:</p>
@@ -476,80 +430,6 @@
                 <div class="blog-card-content">
                   <h3 class="blog-card-title">Cómo sincronizar calendario Airbnb y evitar reservas duplicadas</h3>
                   <p class="blog-card-date">4 de diciembre de 2026</p>
-                  <p class="blog-card-text">Si alquilas tu vivienda por días, tarde o temprano te toca aprender a sincronizar calendario Airbnb con el resto de canales donde publicas. Una reserva doble no es una catástrofe técnica, pero sí un problema muy humano: un huésped que llega y una casa que ya está ocupada.</p>
-                  <div class="blog-card-button">
-                    Leer más
-                  </div>
-                </div>
-              </a>
-              <a href="/noticias/pvpc-precio-hoy-tarifa-regulada/" class="blog-card blog-card">
-                <div class="blog-card-indicator blog-card-indicator-blue"></div>
-                <div class="blog-card-content">
-                  <h3 class="blog-card-title">PVPC hoy: precio actual y guía completa de la tarifa regulada</h3>
-                  <p class="blog-card-date">12 de mayo de 2026</p>
-                  <p class="blog-card-text">Qué es el PVPC, cómo se calcula su precio hoy, el nuevo <strong>mercado cuartihorario</strong> (96 precios al día desde septiembre 2025) y cómo leer ESIOS. Guía conceptual de la tarifa regulada sin sesgo comercial.</p>
-                  <div class="blog-card-button">
-                    Leer más
-                  </div>
-                </div>
-              </a>
-              <a href="/noticias/como-encontrar-tarifas-de-luz-baratas-en-2026-para-ahorrar-en-tu-factura/" class="blog-card blog-card">
-                <div class="blog-card-indicator blog-card-indicator-blue"></div>
-                <div class="blog-card-content">
-                  <h3 class="blog-card-title">Cómo encontrar tarifas de luz baratas en 2025 para ahorrar en tu factura</h3>
-                  <p class="blog-card-date">20 de noviembre de 2025</p>
-                  <p class="blog-card-text">En 2025, el mercado eléctrico español está viviendo una transformación marcada por un <strong>aumento significativo en la demanda eléctrica y la creciente participación de energías renovables</strong>.</p>
-                  <div class="blog-card-button">
-                    Leer más
-                  </div>
-                </div>
-              </a>
-              <a href="/noticias/iva-factura-electrica/" class="blog-card">
-                <div class="blog-card-indicator blog-card-indicator-blue"></div>
-                <div class="blog-card-content">
-                  <h3 class="blog-card-title">IVA y Fiscalidad Eléctrica 2025: Guía Completa para Entender tu Factura</h3>
-                  <p class="blog-card-date">8 de mayo de 2025</p>
-                  <p class="blog-card-excerpt">La fiscalidad es uno de los componentes más importantes -y a menudo menos comprendidos- de nuestra factura eléctrica. En 2025, tras varios años de medidas excepcionales y transitorias, <strong>el panorama fiscal de la electricidad ha experimentado cambios significativos</strong> que afectan directamente al bolsillo de todos los consumidores.</p>
-                </div>
-              </a>
-              <a href="/noticias/guia-apagon-prolongado/" class="blog-card">
-                <div class="blog-card-indicator blog-card-indicator-blue"></div>
-                <div class="blog-card-content">
-                  <h3 class="blog-card-title">Guía completa: Cómo prepararte para un apagón prolongado</h3>
-                  <p class="blog-card-date">28 de abril de 2025</p>
-                  <p class="blog-card-excerpt">El reciente apagón nacional del 28 de abril de 2025 ha dejado a millones de españoles sin electricidad durante horas, revelando nuestra dependencia de la red eléctrica y la <strong>necesidad de estar preparados</strong> ante situaciones similares. Esta guía te ofrece recomendaciones prácticas para afrontar un apagón prolongado con seguridad y minimizar su impacto en tu vida diaria.</p>
-                </div>
-              </a>
-              <a href="/noticias/sistemas-respaldo-electrico/" class="blog-card">
-                <div class="blog-card-indicator blog-card-indicator-blue"></div>
-                <div class="blog-card-content">
-                  <h3 class="blog-card-title">Sistemas de respaldo eléctrico: Opciones para hogares y pequeños negocios tras el apagón</h3>
-                  <p class="blog-card-date">28 de abril de 2025</p>
-                  <p class="blog-card-excerpt">El reciente apagón nacional ha evidenciado una realidad incuestionable: nuestra dependencia de la red eléctrica. Tanto hogares como pequeños negocios se han visto paralizados durante horas, con <strong>pérdidas económicas significativas</strong> y considerables inconvenientes. Este evento ha despertado un interés masivo por los sistemas de respaldo eléctrico como medida de prevención ante futuros incidentes similares.</p>
-                </div>
-              </a>
-              <a href="/noticias/companias-electricas-mas-baratas-2026/" class="blog-card">
-                <div class="blog-card-indicator blog-card-indicator-blue"></div>
-                <div class="blog-card-content">
-                  <h3 class="blog-card-title">Ranking 2026: Las 10 Compañías Eléctricas Más Baratas en España</h3>
-                  <p class="blog-card-date">1 de abril de 2025</p>
-                  <p class="blog-card-excerpt">En un contexto donde los precios de la energía siguen siendo una preocupación para muchos hogares españoles, elegir la compañía eléctrica adecuada puede suponer un ahorro significativo en la factura mensual. Para ayudarte a tomar la mejor decisión, hemos analizado todas las ofertas del mercado y recopilado las <strong>compañías eléctricas más baratas de 2025</strong></p>
-                </div>
-              </a>
-              <a href="/noticias/precio-luz-horas-ahorrar-factura-energetica/" class="blog-card">
-                <div class="blog-card-indicator blog-card-indicator-blue"></div>
-                <div class="blog-card-content">
-                  <h3 class="blog-card-title">Ahorra en la factura: Precio luz por horas</h3>
-                  <p class="blog-card-date">22 de abril de 2025</p>
-                  <p class="blog-card-excerpt">Ahorros sorprendentes esperan a los hogares españoles que decidan ajustar el uso de sus electrodomésticos, como lavadoras o termos eléctricos, especialmente centrándose en las horas adecuadas. Con algunos ajustes, podrían <strong>ahorrarse hasta 300 euros al año</strong> en la factura de la luz. Ahora bien, entre los 0,05 y 0,26 €/kWh que ofrece el mercado eléctrico, residen grandes oportunidades para aquellos que optan por programar su consumo durante las franjas valle.</p>
-                </div>
-              </a>
-              <a href="/noticias/ofertas-luz-2026/" class="blog-card">
-                <div class="blog-card-indicator blog-card-indicator-blue"></div>
-                <div class="blog-card-content">
-                  <h3 class="blog-card-title">Ofertas Luz 2026: Las 10 ofertas para Ahorrar en tu Factura</h3>
-                  <p class="blog-card-date">13 de abril de 2025</p>
-                  <p class="blog-card-excerpt">En un mercado eléctrico cada vez más competitivo, las compañías luchan por atraer y retener clientes mediante atractivas <strong>ofertas de luz</strong>. Sin embargo, no todas las promociones son tan ventajosas como parecen a primera vista. Este artículo analiza en detalle las <strong>mejores ofertas de luz de 2025</strong>, revelando sus verdaderas condiciones y ayudándote a identificar las que realmente pueden suponer un ahorro significativo en tu factura eléctrica.</p>
                 </div>
               </a>
               <a href="/noticias/tarifa-luz-guia-completa-2026/" class="blog-card">
@@ -557,7 +437,34 @@
                 <div class="blog-card-content">
                   <h3 class="blog-card-title">Tarifa de Luz 2026: Guía Completa para Entender y Elegir tu Tarifa Eléctrica</h3>
                   <p class="blog-card-date">14 de mayo de 2026</p>
-                  <p class="blog-card-excerpt">Qué es una <strong>tarifa de luz</strong>, qué componentes paga tu factura, qué tipos existen, cuándo conviene PVPC y cuándo mercado libre, cómo comparar correctamente y cómo cambiar paso a paso. Guía pilar que enlaza el resto del cluster: tipos, compañías baratas, ofertas y comparador luz + gas.</p>
+                </div>
+              </a>
+              <a href="/noticias/pvpc-precio-hoy-tarifa-regulada/" class="blog-card">
+                <div class="blog-card-indicator blog-card-indicator-blue"></div>
+                <div class="blog-card-content">
+                  <h3 class="blog-card-title">PVPC hoy: precio actual y guía completa de la tarifa regulada</h3>
+                  <p class="blog-card-date">12 de mayo de 2026</p>
+                </div>
+              </a>
+              <a href="/noticias/tarifas-electricas-diarias/" class="blog-card">
+                <div class="blog-card-indicator blog-card-indicator-blue"></div>
+                <div class="blog-card-content">
+                  <h3 class="blog-card-title">Tarifas Eléctricas Diarias PVPC: Cómo Funciona Hora a Hora</h3>
+                  <p class="blog-card-date">24 de febrero de 2026</p>
+                </div>
+              </a>
+              <a href="/noticias/precio-luz-por-hora/" class="blog-card">
+                <div class="blog-card-indicator blog-card-indicator-blue"></div>
+                <div class="blog-card-content">
+                  <h3 class="blog-card-title">Precio de la Luz Hoy por Horas: Consulta en Tiempo Real y Ahorra</h3>
+                  <p class="blog-card-date">24 de febrero de 2026</p>
+                </div>
+              </a>
+              <a href="/noticias/precio-luz-canarias-hoy/" class="blog-card">
+                <div class="blog-card-indicator blog-card-indicator-blue"></div>
+                <div class="blog-card-content">
+                  <h3 class="blog-card-title">Precio de la Luz Hoy en Canarias por Horas: Horarios Actualizados en GMT+0</h3>
+                  <p class="blog-card-date">9 de febrero de 2026</p>
                 </div>
               </a>
             </div>
@@ -566,12 +473,10 @@
       </article>
       <section class="container-blog-index">
         <div class="blog-grid-element">
-          <h2 class="section-title">¿A qué hora es más barata la luz hoy? Precio por horas actualizado</h2>
-          <p class="post-text">
-            Las horas más baratas de hoy suelen ser la madrugada y algunas horas del mediodía. Sin embargo, el <strong>precio luz hoy</strong> cambia diariamente; por ello, nuestro servicio te permite consultar la <strong>tarifa luz por horas actualizada PVPC</strong> en tiempo real y ajustar el consumo según la información actualizada. El <strong>precio kWh España tiempo real oficial</strong> te ayuda a identificar los mejores momentos para usar electrodomésticos de alto consumo.
-            Además, puedes consultar el <a href="/precio-luz-manana/">precio de la luz mañana</a> y planificar tu consumo con antelación. También depende si estás buscando una compañía del mercado libre de la luz, ya que estas van a ir ajustando sus ofertas para dar un <strong>coste luz actual mercado mayorista español</strong> más competitivo.
-          </p>
+          <h2 class="section-title">¿A qué hora es más barata la luz hoy?</h2>
+          <p class="post-text" data-apoyo>La luz suele ser más barata de madrugada y, los días con mucha producción solar, en las horas centrales del día. Las más caras suelen caer al final de la tarde y por la noche. Como el precio cambia cada día, la tabla de esta página marca las horas más baratas y más caras de hoy con los datos de ESIOS.</p>
           <p class="post-text">Puedes ponerte en contacto conmigo a través de este email: <a href="mailto:contacto@apaga-luz.com">contacto@apaga-luz.com</a>.</p>
+        </div>
       </section>
     </section>
   </main>
