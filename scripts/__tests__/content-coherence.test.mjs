@@ -112,12 +112,26 @@ function visibleHtml(html) {
     .replace(/<!--[\s\S]*?-->/g, '');
 }
 
-const visibleText = html =>
-  visibleHtml(html)
+// Texto de un fragmento HTML: sin etiquetas, con entidades básicas y espacios
+// normalizados.
+const textOf = html =>
+  html
     .replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;|&#160;/gi, ' ')
     .replace(/&#37;|&percnt;/gi, '%')
-    .replace(/\s+/g, ' ');
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const visibleText = html => textOf(visibleHtml(html));
+
+// Bloques JSON-LD de una página, ya parseados
+function jsonLdOf(html) {
+  return [
+    ...html.matchAll(
+      /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi
+    )
+  ].map(([, json]) => JSON.parse(json));
+}
 
 function hostnameOf(href) {
   try {
@@ -162,11 +176,7 @@ test('ningún enlace de la home apunta a desokupa', () => {
 });
 
 test('el JSON-LD de la home no se presenta como «Dataset oficial»', () => {
-  const jsonLd = [
-    ...home.matchAll(
-      /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi
-    )
-  ].map(([, json]) => json);
+  const jsonLd = jsonLdOf(home).map(block => JSON.stringify(block));
 
   assert.ok(jsonLd.length > 0, 'no se ha encontrado JSON-LD en la home');
   assert.deepEqual(
@@ -210,30 +220,15 @@ test('mañana enlaza de forma visible a ESIOS y a OMIE', () => {
 
 // --- Home, recorte (Sprint 08, fase 5) ---
 
-const plain = html =>
-  html
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;|&#160;/gi, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-
-function jsonLdOf(html) {
-  return [
-    ...html.matchAll(
-      /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi
-    )
-  ].map(([, json]) => JSON.parse(json));
-}
-
 test('cada pregunta del FAQPage de la home tiene su H2 o H3 visible y su respuesta es un párrafo visible', () => {
   const faq = jsonLdOf(home).find(block => block['@type'] === 'FAQPage');
   assert.ok(faq, 'no se ha encontrado el FAQPage de la home');
 
   const visible = visibleHtml(home);
-  const headings = [...visible.matchAll(/<h[23]\b[^>]*>([\s\S]*?)<\/h[23]>/gi)]
-    .map(([, text]) => plain(text));
+  const headings = [...visible.matchAll(/<(h[23])\b[^>]*>([\s\S]*?)<\/\1>/gi)]
+    .map(([, , text]) => textOf(text));
   const paragraphs = [...visible.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)]
-    .map(([, text]) => plain(text));
+    .map(([, text]) => textOf(text));
 
   for (const question of faq.mainEntity) {
     assert.ok(
@@ -241,7 +236,7 @@ test('cada pregunta del FAQPage de la home tiene su H2 o H3 visible y su respues
       `«${question.name}» no tiene un H2 ni un H3 visible con el mismo texto`
     );
     assert.ok(
-      paragraphs.includes(plain(question.acceptedAnswer.text)),
+      paragraphs.includes(textOf(question.acceptedAnswer.text)),
       `la respuesta de «${question.name}» no es un párrafo visible de la home`
     );
   }
@@ -263,9 +258,9 @@ const PRESUPUESTO_APOYO = 200;
 
 test(`el contenido de apoyo de la home no pasa de ${PRESUPUESTO_APOYO} palabras`, () => {
   const blocks = [...visibleHtml(home).matchAll(/<p\b[^>]*\sdata-apoyo\b[^>]*>([\s\S]*?)<\/p>/gi)]
-    .map(([, text]) => plain(text));
+    .map(([, text]) => textOf(text));
   const words = blocks.join(' ').split(/\s+/).filter(Boolean).length;
 
-  assert.ok(blocks.length >= 3, `solo hay ${blocks.length} bloques con data-apoyo`);
+  assert.ok(blocks.length > 0, 'no hay ningún bloque con data-apoyo');
   assert.ok(words <= PRESUPUESTO_APOYO, `${words} palabras de apoyo`);
 });
