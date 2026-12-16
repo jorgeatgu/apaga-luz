@@ -1,12 +1,16 @@
 name: flat-tomorrow
 on:
   # Main trigger: cron-job.org calls workflow_dispatch at 20:20 Madrid.
-  # ESIOS is sometimes late, so the job polls it until 23:45 Madrid and fails
-  # if tomorrow's PVPC never arrives. GitHub's schedule lags hours behind, so
-  # it is only a fallback (22:07 Madrid in summer, 21:07 in winter).
+  # ESIOS is sometimes late, so the job polls it until 23:45 Madrid. At 21:30
+  # it opens an issue, which alerts the owner by email, and at 23:45 it fails.
+  # GitHub's schedule lags hours behind, so it is only a fallback (22:07 Madrid
+  # in summer, 21:07 in winter).
   schedule:
     - cron: 7 20 * * *
   workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
 concurrency:
   group: ${{ github.workflow }}
 jobs:
@@ -37,6 +41,8 @@ jobs:
           fetch-depth: 0
       - name: Wait for tomorrow's PVPC
         if: steps.gate.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: node scripts/wait-for-tomorrow-price.mjs
       # The wait can last hours: catch up with what was pushed meanwhile, or
       # Flat's push would be rejected.

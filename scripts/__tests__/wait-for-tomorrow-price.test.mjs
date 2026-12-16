@@ -106,3 +106,58 @@ test('se rinde a las 23:45 de Madrid, en invierno y en verano', async () => {
     assert.ok(late >= 0 && late < 2 * MINUTE, `terminó ${late} ms después`);
   }
 });
+
+test('avisa una sola vez a las 21:30 y sigue reintentando hasta que llega', async () => {
+  const clock = fakeClock('2026-12-11T19:20:00Z');
+  const alerts = [];
+  const arrivals = [];
+  const found = await waitForTomorrowPrice({
+    ...clock,
+    fetchPrices: async () =>
+      clock.now() < new Date('2026-12-11T21:10:00Z')
+        ? esios('11/12/2026')
+        : esios('12/12/2026'),
+    onLate: async day => alerts.push([day, clock.now().toISOString()]),
+    onLateArrival: async day => arrivals.push(day),
+    log: silent
+  });
+
+  assert.equal(found, true);
+  assert.deepEqual(alerts, [['12/12/2026', '2026-12-11T20:30:00.000Z']]);
+  assert.deepEqual(arrivals, ['12/12/2026']);
+});
+
+test('si los precios llegan antes de las 21:30 no avisa', async () => {
+  const clock = fakeClock('2026-12-11T19:20:00Z');
+  const unexpected = async () => assert.fail('no tocaba avisar');
+  const found = await waitForTomorrowPrice({
+    ...clock,
+    fetchPrices: async () =>
+      clock.now() < new Date('2026-12-11T20:00:00Z')
+        ? esios('11/12/2026')
+        : esios('12/12/2026'),
+    onLate: unexpected,
+    onLateArrival: unexpected,
+    log: silent
+  });
+
+  assert.equal(found, true);
+});
+
+test('un fallo al avisar no corta la espera', async () => {
+  const clock = fakeClock('2026-12-11T20:40:00Z');
+  const found = await waitForTomorrowPrice({
+    ...clock,
+    fetchPrices: async () =>
+      clock.now() < new Date('2026-12-11T20:50:00Z')
+        ? esios('11/12/2026')
+        : esios('12/12/2026'),
+    onLate: async () => {
+      throw new Error('GitHub 502');
+    },
+    onLateArrival: async () => assert.fail('no hay aviso que cerrar'),
+    log: silent
+  });
+
+  assert.equal(found, true);
+});
