@@ -264,3 +264,67 @@ test(`el contenido de apoyo de la home no pasa de ${PRESUPUESTO_APOYO} palabras`
   assert.ok(blocks.length > 0, 'no hay ningún bloque con data-apoyo');
   assert.ok(words <= PRESUPUESTO_APOYO, `${words} palabras de apoyo`);
 });
+
+// --- Favoritos de Google (Sprint 08, fase 12) ---
+
+const FAVORITOS_HREF =
+  'https://www.google.com/preferences/favorites?q=apaga-luz.com';
+const FAVORITOS_TEXTO = 'Añadir a favoritos en Google';
+
+const root = new URL('../../', import.meta.url);
+
+// HTML fuente de todas las páginas: la raíz y cada carpeta del sitio. Fuera,
+// las que no se publican desde aquí y las ocultas (.claude/worktrees tiene
+// copias de los artículos).
+const NO_SON_PAGINAS = ['node_modules', 'build', 'docs', 'drafts', 'public'];
+const pages = [
+  { file: 'index.html', html: home },
+  ...readdirSync(root, { withFileTypes: true })
+    .filter(
+      entry =>
+        entry.isDirectory() &&
+        !entry.name.startsWith('.') &&
+        !NO_SON_PAGINAS.includes(entry.name)
+    )
+    .flatMap(({ name }) =>
+      readdirSync(new URL(`${name}/`, root), { recursive: true })
+        .filter(file => file === 'index.html' || file.endsWith('/index.html'))
+        .map(file => ({
+          file: `${name}/${file}`,
+          html: readFileSync(new URL(`${name}/${file}`, root), 'utf8')
+        }))
+    )
+];
+
+test('los artículos con botones de compartir, horas baratas y gráficas enlazan una vez a Favoritos', () => {
+  const withButton = pages.filter(
+    ({ file, html }) =>
+      (file.startsWith('noticias/') && html.includes('class="social-share"')) ||
+      ['horas-baratas-luz/index.html', 'graficas/index.html'].includes(file)
+  );
+  const wrong = withButton.filter(({ html }) => {
+    const texts = [
+      ...visibleHtml(html).matchAll(/<a\s[^>]*>([\s\S]*?)<\/a>/gi)
+    ]
+      .filter(([tag]) => attr(tag, 'href') === FAVORITOS_HREF)
+      .map(([, text]) => textOf(text));
+    return texts.length !== 1 || texts[0] !== FAVORITOS_TEXTO;
+  });
+
+  assert.ok(withButton.length > 2, 'no se ha encontrado ningún artículo');
+  assert.deepEqual(
+    wrong.map(({ file }) => file),
+    []
+  );
+});
+
+test('ninguna página habla de «fuente preferida» ni usa su enlace o su imagen', () => {
+  assert.deepEqual(
+    pages
+      .filter(({ html }) =>
+        /fuentes? preferida|preferences\/source|preferred-source/i.test(html)
+      )
+      .map(({ file }) => file),
+    []
+  );
+});
