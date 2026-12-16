@@ -298,6 +298,12 @@
   outline-offset: 2px;
 }
 
+@media print {
+  .favorites {
+    display: none;
+  }
+}
+
 body.single-post .post-container {
 
   .post-container {

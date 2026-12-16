@@ -273,12 +273,13 @@ const FAVORITOS_TEXTO = 'Añadir a favoritos en Google';
 
 const root = new URL('../../', import.meta.url);
 
-// HTML fuente de todas las páginas: la raíz y cada carpeta del sitio. Fuera,
-// las que no se publican desde aquí y las ocultas (.claude/worktrees tiene
-// copias de los artículos).
-const NO_SON_PAGINAS = ['node_modules', 'build', 'docs', 'drafts', 'public'];
+// HTML fuente de todas las páginas: la raíz, los artículos (ya leídos arriba) y
+// el resto de carpetas del sitio. Fuera, las que no se publican desde aquí y las
+// ocultas (.claude/worktrees tiene copias de los artículos).
+const NO_SON_PAGINAS = ['node_modules', 'build', 'docs', 'drafts', 'public', 'noticias'];
 const pages = [
   { file: 'index.html', html: home },
+  ...articles,
   ...readdirSync(root, { withFileTypes: true })
     .filter(
       entry =>
@@ -311,7 +312,8 @@ test('los artículos con botones de compartir, horas baratas y gráficas enlazan
     return texts.length !== 1 || texts[0] !== FAVORITOS_TEXTO;
   });
 
-  assert.ok(withButton.length > 2, 'no se ha encontrado ningún artículo');
+  // 34 artículos y las 2 páginas el 16 dic 2026
+  assert.ok(withButton.length >= 36, `solo hay ${withButton.length} páginas`);
   assert.deepEqual(
     wrong.map(({ file }) => file),
     []
