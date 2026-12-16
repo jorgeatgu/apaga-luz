@@ -1,6 +1,10 @@
 name: deploy
 on:
+  # Only main: the job runs `vercel --prod`, so a push to any other branch that
+  # touched public/ published that branch to production.
   push:
+    branches:
+      - main
     paths:
       - 'public/**'
   workflow_dispatch:
