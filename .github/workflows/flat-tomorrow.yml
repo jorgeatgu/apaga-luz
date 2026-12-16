@@ -1,9 +1,9 @@
 name: flat-tomorrow
 on:
-  # Main trigger: cron-job.org calls workflow_dispatch at 20:15 Madrid.
-  # GitHub's schedule lags hours behind, so it is only a fallback
-  # (22:07 Madrid in summer, 21:07 in winter), skipped if it starts after
-  # midnight in Madrid, when tomorrow's PVPC has already become today's.
+  # Main trigger: cron-job.org calls workflow_dispatch at 20:20 Madrid.
+  # ESIOS is sometimes late, so the job polls it until 23:45 Madrid and fails
+  # if tomorrow's PVPC never arrives. GitHub's schedule lags hours behind, so
+  # it is only a fallback (22:07 Madrid in summer, 21:07 in winter).
   schedule:
     - cron: 7 20 * * *
   workflow_dispatch:
@@ -12,12 +12,16 @@ concurrency:
 jobs:
   scheduled:
     runs-on: ubuntu-latest
+    timeout-minutes: 240
     steps:
-      - name: Skip late fallback runs
+      # Before 20:00 Madrid there is nothing to wait for: either it is too early
+      # or the fallback started after midnight and tomorrow's PVPC is today's.
+      - name: Skip runs before 20:00 Madrid
         id: gate
         run: |
-          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$(TZ=Europe/Madrid date +%H)" -lt 20 ]; then
+          if [ "$(TZ=Europe/Madrid date +%H)" -lt 20 ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Before 20:00 in Madrid, nothing to download"
           fi
       - name: Get current date
         id: date
@@ -31,6 +35,14 @@ jobs:
         uses: actions/checkout@v3
         with:
           fetch-depth: 0
+      - name: Wait for tomorrow's PVPC
+        if: steps.gate.outputs.skip != 'true'
+        run: node scripts/wait-for-tomorrow-price.mjs
+      # The wait can last hours: catch up with what was pushed meanwhile, or
+      # Flat's push would be rejected.
+      - name: Update the checkout
+        if: steps.gate.outputs.skip != 'true'
+        run: git pull --ff-only
       - name: Flat Data
         if: steps.gate.outputs.skip != 'true'
         uses: githubocto/flat@3.4.0
