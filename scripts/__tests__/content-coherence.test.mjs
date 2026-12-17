@@ -330,3 +330,23 @@ test('ninguna página habla de «fuente preferida» ni usa su enlace o su imagen
     []
   );
 });
+
+// --- Pie con nombre y contacto (Sprint 08, fase 8) ---
+
+test('el pie de todas las páginas dice quién mantiene el sitio y cómo escribirle', () => {
+  const missing = pages.filter(({ html }) => {
+    const footer =
+      visibleHtml(html).match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/i)?.[1] ?? '';
+    return (
+      !textOf(footer).includes('Jorge Aznar') ||
+      !/<a\s[^>]*href="mailto:contacto@apaga-luz\.com"/i.test(footer)
+    );
+  });
+
+  // 43 páginas el 17 dic 2026
+  assert.ok(pages.length >= 43, `solo hay ${pages.length} páginas`);
+  assert.deepEqual(
+    missing.map(({ file }) => file),
+    []
+  );
+});
