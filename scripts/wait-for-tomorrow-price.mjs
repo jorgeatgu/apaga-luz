@@ -1,9 +1,12 @@
-// Espera a que ESIOS publique el PVPC de mañana antes de que Flat lo descargue.
-// Lo usa .github/workflows/flat-tomorrow.yml. Con una sola consulta a las 20:20,
-// si ESIOS iba con retraso la web se quedaba sin el dato hasta medianoche y el
-// workflow terminaba en verde. A las 21:30 (Madrid), antes de la hora a la que
-// más se consulta, avisa con una incidencia de GitHub, que llega por correo. Si
-// no hay precios a las 23:45, sale con error.
+// Espera a que se publiquen los precios de mañana antes de que Flat los descargue:
+//
+//   node scripts/wait-for-tomorrow-price.mjs esios   (flat-tomorrow.yml, 20:20)
+//   node scripts/wait-for-tomorrow-price.mjs omie    (omie.yml, 13:30)
+//
+// Con una sola consulta, si la fuente iba con retraso la web se quedaba sin el
+// dato durante horas. Si a la hora de `alertAt` (Madrid) aún no está, avisa con
+// una incidencia de GitHub, que llega por correo. Si no hay precios a la hora de
+// `deadline`, sale con error.
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { pathToFileURL } from 'node:url';
@@ -11,8 +14,6 @@ import { pathToFileURL } from 'node:url';
 const ESIOS_URL = 'https://api.esios.ree.es/archives/70/download_json';
 const RETRY_MS = 2 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 30 * 1000;
-const ALERT_AT = '21:30';
-const DEADLINE = '23:45';
 const OWNER = 'jorgeatgu';
 
 const madridDate = new Intl.DateTimeFormat('en-CA', {
@@ -37,13 +38,64 @@ export function isPublished(data, day) {
   return hours.length >= 23 && hours.every(({ Dia }) => Dia === day);
 }
 
+const pad = n => String(n).padStart(2, '0');
+
+// Fichero marginalpdbc: cabecera, filas «año;mes;día;periodo;precio;precio;» y
+// un asterisco al final. Los periodos son cuartos de hora: 96, o 92 y 100 con el
+// cambio de hora.
+export function isOmiePublished(text, day) {
+  const lines = text.split(/\r?\n/).filter(Boolean);
+  const rows = lines.slice(1, -1).map(line => line.split(';'));
+  return (
+    lines.at(-1) === '*' &&
+    rows.length >= 92 &&
+    rows.every(([y, m, d]) => `${pad(d)}/${pad(m)}/${y}` === day)
+  );
+}
+
+export function omieUrl(day) {
+  const date = day.split('/').reverse().join('');
+  return `https://www.omie.es/es/file-download?parents=marginalpdbc&filename=marginalpdbc_${date}.1`;
+}
+
+async function download(url) {
+  const response = await fetch(url, {
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS)
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response;
+}
+
+export const SOURCES = {
+  esios: {
+    name: 'ESIOS',
+    fetchPrices: async () => (await download(ESIOS_URL)).json(),
+    isPublished,
+    alertAt: '21:30',
+    deadline: '23:45',
+    impact:
+      'sigue sin los precios definitivos de mañana. Si OMIE ya publicó los suyos, la página muestra los provisionales'
+  },
+  omie: {
+    name: 'OMIE',
+    // Mientras el fichero no existe, OMIE responde 404
+    fetchPrices: async day => (await download(omieUrl(day))).text(),
+    isPublished: isOmiePublished,
+    alertAt: '16:00',
+    deadline: '19:00',
+    impact:
+      'no tiene ningún precio de mañana hasta que ESIOS publique a las 20:15'
+  }
+};
+
 export async function waitForTomorrowPrice({
-  fetchPrices,
+  source = SOURCES.esios,
+  fetchPrices = source.fetchPrices,
   now,
   sleep,
   log,
   onLate = async () => {},
-  onLateArrival = async () => {}
+  onArrival = async () => {}
 }) {
   const today = madridDate.format(now());
   const tomorrow = tomorrowInMadrid(now());
@@ -64,28 +116,20 @@ export async function waitForTomorrowPrice({
 
   while (true) {
     try {
-      if (isPublished(await fetchPrices(), tomorrow)) {
-        logNow(`PVPC del ${tomorrow} publicado`);
-        if (alerted) await notify(onLateArrival);
+      if (source.isPublished(await fetchPrices(tomorrow), tomorrow)) {
+        logNow(`${source.name} ya tiene el ${tomorrow}`);
+        await notify(onArrival);
         return true;
       }
-      logNow(`ESIOS aún no tiene el ${tomorrow}`);
+      logNow(`${source.name} aún no tiene el ${tomorrow}`);
     } catch (error) {
-      logNow(`Fallo al consultar ESIOS: ${error.message}`);
+      logNow(`Fallo al consultar ${source.name}: ${error.message}`);
     }
-    if (isPast(DEADLINE)) return false;
+    if (isPast(source.deadline)) return false;
     // Si el aviso falla, se vuelve a intentar en la siguiente vuelta
-    if (!alerted && isPast(ALERT_AT)) alerted = await notify(onLate);
+    if (!alerted && isPast(source.alertAt)) alerted = await notify(onLate);
     await sleep(RETRY_MS);
   }
-}
-
-async function fetchEsios() {
-  const response = await fetch(ESIOS_URL, {
-    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS)
-  });
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  return response.json();
 }
 
 const gh = async (...args) => {
@@ -94,37 +138,55 @@ const gh = async (...args) => {
 };
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  let issue;
+  const source = SOURCES[process.argv[2]];
+  if (!source) {
+    console.log(`::error::Fuente desconocida: usa ${Object.keys(SOURCES)}`);
+    process.exit(1);
+  }
+  const { name, alertAt, deadline, impact } = source;
+  const title = day =>
+    `${name} no ha publicado los precios del ${day} a las ${alertAt}`;
+  // La incidencia se busca en GitHub y no en memoria: puede haberla abierto una
+  // ejecución anterior que se rindió o se canceló.
+  const findIssue = async day => {
+    const issues = JSON.parse(
+      await gh('issue', 'list', '--limit', '100', '--json', 'number,title')
+    );
+    return issues.find(issue => issue.title === title(day))?.number;
+  };
   const found = await waitForTomorrowPrice({
-    fetchPrices: fetchEsios,
+    source,
     now: () => new Date(),
     sleep: ms => new Promise(resolve => setTimeout(resolve, ms)),
     log: console.log,
     onLate: async day => {
-      issue = await gh(
+      if (await findIssue(day)) return;
+      await gh(
         'issue',
         'create',
         '--title',
-        `ESIOS no ha publicado el PVPC del ${day} a las ${ALERT_AT}`,
+        title(day),
         '--body',
-        `@${OWNER} /precio-luz-manana/ sigue sin los precios definitivos del ${day}. ` +
-          'Si OMIE ya publicó los suyos, la página muestra los provisionales.\n\n' +
-          `Se consulta ESIOS cada 2 minutos hasta las ${DEADLINE}. Esta incidencia ` +
+        `@${OWNER} /precio-luz-manana/ ${impact}.\n\n` +
+          `Se consulta ${name} cada 2 minutos hasta las ${deadline}. Esta incidencia ` +
           'se cierra sola cuando lleguen los precios.'
       );
     },
-    onLateArrival: day =>
-      gh(
+    onArrival: async day => {
+      const issue = await findIssue(day);
+      if (!issue) return;
+      await gh(
         'issue',
         'close',
-        issue,
+        String(issue),
         '--comment',
-        `ESIOS ya tiene el PVPC del ${day}. La web se actualiza en unos minutos.`
-      )
+        `${name} ya tiene los precios del ${day}. La web se actualiza en unos minutos.`
+      );
+    }
   });
   if (!found) {
     console.log(
-      `::error::ESIOS no ha publicado el PVPC de mañana antes de las ${DEADLINE}`
+      `::error::${name} no ha publicado los precios de mañana antes de las ${deadline}`
     );
     process.exit(1);
   }
