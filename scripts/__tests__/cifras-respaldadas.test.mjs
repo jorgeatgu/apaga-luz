@@ -1,6 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cifrasRespaldadas, horaMasBarata } from '../cifras-respaldadas.mjs';
+import {
+  cifrasRespaldadas,
+  franjasCentrales,
+  horaMasBarata,
+  horaMasCara
+} from '../cifras-respaldadas.mjs';
 
 // Fixture de dos semanas, del lunes 2 al domingo 15 de noviembre de 2026, con
 // pocas horas por día (el método es la media simple de las horas de cada día).
@@ -113,5 +118,45 @@ test('cuenta por temporada en qué franja cae la hora más barata de cada día',
   assert.deepEqual(result, {
     'abril-octubre': { dias: 4, madrugada: 1, centrales: 2, otras: 1 },
     'noviembre-marzo': { dias: 2, madrugada: 1, centrales: 0, otras: 1 }
+  });
+});
+
+test('cuenta por temporada la hora más cara y la diferencia media con la más barata', () => {
+  const result = horaMasCara(
+    [
+      ...dayByHour('01/04/2026', 100, { 3: 50, 18: 250 }), // tarde, 200
+      ...dayByHour('02/04/2026', 100, { 22: 200 }), // tarde, 100
+      ...dayByHour('03/04/2026', 100, { 23: 200, 5: 40 }), // las 23-24 no, 160
+      ...dayByHour('01/11/2026', 100, { 8: 150, 20: 150 }), // empate: la primera, 50
+      ...dayByHour('02/11/2026', 100, { 20: 900 }) // fuera del periodo
+    ],
+    { desde: '2026-04-01', hasta: '2026-11-01' }
+  );
+
+  assert.equal(result['abril-octubre'].dias, 3);
+  assert.equal(result['abril-octubre'].tarde, 2);
+  // (200 + 100 + 160) / 3
+  assert.ok(Math.abs(result['abril-octubre'].diferencia - 460 / 3) < 1e-9);
+  assert.deepEqual(result['noviembre-marzo'], {
+    dias: 1,
+    tarde: 0,
+    diferencia: 50
+  });
+});
+
+test('la media de las horas centrales cuenta solo los días de lunes a viernes', () => {
+  const result = franjasCentrales(
+    [
+      ...dayByHour('01/04/2026', 100, { 10: 200, 14: 20 }), // mié: 125 y 80
+      ...dayByHour('02/04/2026', 100, { 13: 300, 18: 900 }), // jue: 150 y 100
+      ...dayByHour('04/04/2026', 1, {}), // sábado: no cuenta
+      ...dayByHour('02/11/2026', 50, {}) // lun
+    ],
+    { desde: '2026-04-01', hasta: '2026-11-02' }
+  );
+
+  assert.deepEqual(result, {
+    'abril-octubre': { '10-14': 137.5, '14-18': 90 },
+    'noviembre-marzo': { '10-14': 50, '14-18': 50 }
   });
 });

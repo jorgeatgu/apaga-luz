@@ -1,7 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { horaMasBarata } from '../cifras-respaldadas.mjs';
+import {
+  cifrasRespaldadas,
+  franjasCentrales,
+  horaMasBarata,
+  horaMasCara
+} from '../cifras-respaldadas.mjs';
 
 const noticias = new URL('../../noticias/', import.meta.url);
 
@@ -225,14 +230,13 @@ const mananaTexts = {
   'JSON-LD': JSON.stringify(jsonLdOf(manana))
 };
 
-const DIAS_POR_TEMPORADA = horaMasBarata(
-  JSON.parse(
-    readFileSync(
-      new URL('../../public/data/all_prices.json', import.meta.url),
-      'utf8'
-    )
+const allPrices = JSON.parse(
+  readFileSync(
+    new URL('../../public/data/all_prices.json', import.meta.url),
+    'utf8'
   )
 );
+const DIAS_POR_TEMPORADA = horaMasBarata(allPrices);
 
 test('mañana dice por temporada a qué hora es más barata la luz, con las cifras del script', () => {
   const verano = DIAS_POR_TEMPORADA['abril-octubre'];
@@ -420,5 +424,87 @@ test('el pie de todas las páginas dice quién mantiene el sitio y cómo escribi
   assert.deepEqual(
     missing.map(({ file }) => file),
     []
+  );
+});
+
+// --- Artículo de electrodomésticos (Sprint 08, fase 17) ---
+
+const electrodomesticos = articles.find(
+  ({ file }) => file === 'noticias/mejores-horas-electrodomesticos/index.html'
+).html;
+
+test('el artículo de electrodomésticos da las horas por temporada, con las cifras del script', () => {
+  const text = visibleText(electrodomesticos);
+  const verano = DIAS_POR_TEMPORADA['abril-octubre'];
+  const invierno = DIAS_POR_TEMPORADA['noviembre-marzo'];
+  const cara = horaMasCara(allPrices);
+  const temporadas = Object.values(cara);
+  const suma = key => temporadas.reduce((total, n) => total + n[key], 0);
+  const num = n => n.toFixed(2).replace('.', ',');
+  const kwh = mwh => (mwh / 1000).toFixed(2);
+  const max = Object.values(cara).map(n => kwh(n.diferencia));
+  const centrales = Object.values(franjasCentrales(allPrices));
+  const [tarde, mediodia] = ['14-18', '10-14'].map(franja =>
+    centrales.map(season => num(+kwh(season[franja])))
+  );
+  const sabado = cifrasRespaldadas(allPrices).porDia[5].diferencia;
+
+  for (const frase of [
+    `De abril a octubre: casi siempre entre las 10:00 y las 18:00 (${verano.centrales} de ${verano.dias} días)`,
+    `De noviembre a marzo: más a menudo de madrugada, antes de las 08:00 (${invierno.madrugada} de ${invierno.dias} días), pero también muchos días entre las 10:00 y las 18:00 (${invierno.centrales})`,
+    `La hora más cara: todo el año, casi siempre entre las 18:00 y las 23:00 (${suma('tarde')} de ${suma('dias')} días)`,
+    `${num(+max[0])} €/kWh de abril a octubre y de ${num(+max[1])} €/kWh de noviembre a marzo`,
+    // Una lavadora de 2 kWh
+    `unos ${num(2 * max[0])} € o ${num(2 * max[1])} €`,
+    `de 14:00 a 18:00 el kWh costó ${tarde[0]} € de abril a octubre y ${tarde[1]} € de noviembre a marzo; de 10:00 a 14:00, ${mediodia[0]} € y ${mediodia[1]} €`,
+    `un ${-sabado} % más baratos que de lunes a viernes`
+  ]) {
+    assert.ok(text.includes(frase), `falta «${frase}»`);
+  }
+});
+
+test('la tabla de electrodomésticos no manda a la madrugada en verano ni a las horas caras', () => {
+  const table = electrodomesticos.match(
+    /id="horarios-electrodomesticos"[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/
+  )[1];
+  const rows = [...table.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map(([, row]) =>
+    [...row.matchAll(/<td>([\s\S]*?)<\/td>/g)].map(([, cell]) => textOf(cell))
+  );
+
+  assert.equal(rows.length, 7);
+  for (const [aparato, verano, invierno] of rows) {
+    assert.match(verano, /^(?:Enfría la casa de )?14:00 (?:-|a) 18:00$/, aparato);
+    assert.match(
+      invierno,
+      /^(?:Antes de las 08:00 o |Calienta la casa de )?14:00 (?:-|a) 18:00$/,
+      aparato
+    );
+  }
+});
+
+test('el artículo de electrodomésticos no promete ahorros ni fija horarios de madrugada', () => {
+  // Cuerpo, JSON-LD y <head>; fuera, las tarjetas de otros artículos
+  const body = visibleHtml(electrodomesticos).split('class="related-posts"')[0];
+  const text = `${textOf(body)} ${JSON.stringify(
+    jsonLdOf(electrodomesticos)
+  )} ${electrodomesticos.match(/<head>[\s\S]*?<\/head>/)[0]}`;
+
+  // Los únicos importes son los que comprueba el test de las cifras
+  assert.deepEqual(
+    [...text.matchAll(/(\d+(?:[.,]\d+)?)\s?€/g)]
+      .map(([, amount]) => amount)
+      .filter(
+        amount =>
+          !['0,24', '0,16', '0,48', '0,32', '0,08', '0,13', '0,15', '0,18'].includes(amount)
+      ),
+    []
+  );
+  assert.doesNotMatch(
+    text,
+    /ahorro estimado|ahorros? (?:reales|específicos)|cientos de euros|€ anuales|70-80\s?%|35\s?% mensual/i
+  );
+  assert.doesNotMatch(
+    text,
+    /\b0?[0-7]:00\s?h?\s?(?:-|y las|a)\s?0?[1-8]:00|a las 0?[1-7]:00|(?:lavadora|lavavajillas|secadora) 0?[1-7]:00/i
   );
 });
