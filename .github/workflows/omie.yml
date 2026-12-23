@@ -1,21 +1,37 @@
 name: flat-omie
 on:
   # Main trigger: cron-job.org calls workflow_dispatch at 13:30 Madrid.
+  # OMIE is often late, so the job polls it until 19:00 Madrid. At 16:00 it
+  # opens an issue, which alerts the owner by email, and at 19:00 it fails.
   # GitHub's schedule lags hours behind, so it is only a fallback
   # (16:17 Madrid in summer, 15:17 in winter). A second run finds the same
   # file and Flat does not commit.
   schedule:
     - cron: 17 14 * * *
   workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
 concurrency:
   group: ${{ github.workflow }}
 jobs:
   scheduled:
     runs-on: ubuntu-latest
+    # From 13:15 it leaves room for the 19:00 deadline. GitHub's limit is 360.
+    timeout-minutes: 355
     steps:
-      - name: Get current date
+      # Before 13:15 Madrid there is nothing to wait for: the fallback started
+      # after midnight and tomorrow's auction has not been held yet.
+      - name: Skip runs before 13:15 Madrid
+        id: gate
+        run: |
+          if [ "$(TZ=Europe/Madrid date +%-H%M)" -lt 1315 ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Before 13:15 in Madrid, nothing to download"
+          fi
+      - name: Get tomorrow's date
         id: date
-        run: echo "::set-output name=date::$(date -d 'tomorrow' +%Y%m%d)"
+        run: echo "date=$(TZ=Europe/Madrid date -d tomorrow +%Y%m%d)" >> "$GITHUB_OUTPUT"
       - name: Setup deno
         uses: denoland/setup-deno@main
         with:
@@ -24,7 +40,19 @@ jobs:
         uses: actions/checkout@v3
         with:
           fetch-depth: 0
+      - name: Wait for tomorrow's OMIE prices
+        if: steps.gate.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/wait-for-tomorrow-price.mjs omie
+      # Catch up with what was pushed during the wait. "Re-run jobs" also needs
+      # it: it checks out the commit of the first attempt, and Flat's push was
+      # rejected if anything had been merged since.
+      - name: Update the checkout
+        if: steps.gate.outputs.skip != 'true'
+        run: git pull --ff-only
       - name: Flat Data
+        if: steps.gate.outputs.skip != 'true'
         uses: githubocto/flat@3.4.0
         with:
           http_url: https://www.omie.es/es/file-download?parents=marginalpdbc&filename=marginalpdbc_${{ steps.date.outputs.date }}.1

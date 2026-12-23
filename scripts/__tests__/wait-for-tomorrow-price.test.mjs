@@ -1,7 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   isPublished,
+  isOmiePublished,
+  omieUrl,
+  SOURCES,
   tomorrowInMadrid,
   waitForTomorrowPrice
 } from '../wait-for-tomorrow-price.mjs';
@@ -118,7 +122,7 @@ test('avisa una sola vez a las 21:30 y sigue reintentando hasta que llega', asyn
         ? esios('11/12/2026')
         : esios('12/12/2026'),
     onLate: async day => alerts.push([day, clock.now().toISOString()]),
-    onLateArrival: async day => arrivals.push(day),
+    onArrival: async day => arrivals.push(day),
     log: silent
   });
 
@@ -129,19 +133,21 @@ test('avisa una sola vez a las 21:30 y sigue reintentando hasta que llega', asyn
 
 test('si los precios llegan antes de las 21:30 no avisa', async () => {
   const clock = fakeClock('2026-12-11T19:20:00Z');
-  const unexpected = async () => assert.fail('no tocaba avisar');
+  const arrivals = [];
   const found = await waitForTomorrowPrice({
     ...clock,
     fetchPrices: async () =>
       clock.now() < new Date('2026-12-11T20:00:00Z')
         ? esios('11/12/2026')
         : esios('12/12/2026'),
-    onLate: unexpected,
-    onLateArrival: unexpected,
+    onLate: async () => assert.fail('no tocaba avisar'),
+    onArrival: async day => arrivals.push(day),
     log: silent
   });
 
   assert.equal(found, true);
+  // Se llama siempre: puede haber una incidencia de una ejecución anterior
+  assert.deepEqual(arrivals, ['12/12/2026']);
 });
 
 test('un fallo al avisar no corta la espera', async () => {
@@ -155,9 +161,102 @@ test('un fallo al avisar no corta la espera', async () => {
     onLate: async () => {
       throw new Error('GitHub 502');
     },
-    onLateArrival: async () => assert.fail('no hay aviso que cerrar'),
+    onArrival: async () => {
+      throw new Error('GitHub 502');
+    },
     log: silent
   });
 
   assert.equal(found, true);
+});
+
+// --- OMIE (13:30) ---
+
+// Fichero marginalpdbc de OMIE: cabecera, una fila por periodo y un asterisco
+const omie = (year, month, day, periods = 96) =>
+  [
+    'MARGINALPDBC;',
+    ...Array.from(
+      { length: periods },
+      (_, i) => `${year};${month};${day};${i + 1};100.5;100.5;`
+    ),
+    '*',
+    ''
+  ].join('\r\n');
+
+test('el fichero de OMIE solo cuenta si es el de mañana y está entero', () => {
+  const day = '05/01/2027';
+
+  assert.equal(isOmiePublished(omie(2027, '01', '05'), day), true);
+  assert.equal(isOmiePublished(omie(2027, '1', '5'), day), true);
+  assert.equal(isOmiePublished(omie(2027, '01', '05', 92), day), true);
+  assert.equal(isOmiePublished(omie(2027, '01', '04'), day), false);
+  assert.equal(isOmiePublished(omie(2027, '01', '05', 10), day), false);
+  // Cortado a medias: falta el asterisco final
+  assert.equal(
+    isOmiePublished(omie(2027, '01', '05').replace('*', ''), day),
+    false
+  );
+  assert.equal(isOmiePublished('<html>404</html>', day), false);
+  assert.equal(isOmiePublished('', day), false);
+});
+
+test('el fichero de OMIE que hay en el repo se da por bueno para su día', () => {
+  const text = readFileSync(
+    new URL('../../public/data/omie_prices.json', import.meta.url),
+    'utf8'
+  );
+  const [year, month, day] = text.split('\n')[1].split(';');
+  const pad = n => String(n).padStart(2, '0');
+
+  assert.equal(
+    isOmiePublished(text, `${pad(day)}/${pad(month)}/${year}`),
+    true
+  );
+});
+
+test('la URL de OMIE lleva la fecha de mañana', () => {
+  assert.equal(
+    omieUrl('05/01/2027'),
+    'https://www.omie.es/es/file-download?parents=marginalpdbc&filename=marginalpdbc_20270105.1'
+  );
+});
+
+test('OMIE se reintenta mientras da 404, avisa a las 16:00 y se rinde a las 19:00', async () => {
+  const clock = fakeClock('2026-12-22T12:30:00Z');
+  const alerts = [];
+  const lines = [];
+  const found = await waitForTomorrowPrice({
+    ...clock,
+    source: SOURCES.omie,
+    fetchPrices: async day => {
+      assert.equal(day, '23/12/2026');
+      throw new Error('HTTP 404');
+    },
+    onLate: async () => alerts.push(clock.now().toISOString()),
+    log: line => lines.push(line)
+  });
+
+  assert.equal(found, false);
+  assert.deepEqual(alerts, ['2026-12-22T15:00:00.000Z']);
+  assert.equal(clock.now().toISOString(), '2026-12-22T18:00:00.000Z');
+  assert.match(lines[0], /^13:30 Fallo al consultar OMIE: HTTP 404$/);
+});
+
+test('OMIE termina en cuanto sale el fichero de mañana', async () => {
+  const clock = fakeClock('2026-12-22T12:30:00Z');
+  const found = await waitForTomorrowPrice({
+    ...clock,
+    source: SOURCES.omie,
+    fetchPrices: async () => {
+      if (clock.now() < new Date('2026-12-22T13:10:00Z')) {
+        throw new Error('HTTP 404');
+      }
+      return omie(2026, '12', '23');
+    },
+    log: silent
+  });
+
+  assert.equal(found, true);
+  assert.equal(clock.now().toISOString(), '2026-12-22T13:10:00.000Z');
 });

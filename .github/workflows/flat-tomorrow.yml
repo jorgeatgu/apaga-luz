@@ -43,7 +43,7 @@ jobs:
         if: steps.gate.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node scripts/wait-for-tomorrow-price.mjs
+        run: node scripts/wait-for-tomorrow-price.mjs esios
       # The wait can last hours: catch up with what was pushed meanwhile, or
       # Flat's push would be rejected.
       - name: Update the checkout
