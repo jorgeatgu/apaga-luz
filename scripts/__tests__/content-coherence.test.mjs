@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { horaMasBarata } from '../cifras-respaldadas.mjs';
 
 const noticias = new URL('../../noticias/', import.meta.url);
 
@@ -93,9 +94,7 @@ const CIFRAS_RESPALDADAS = {
     // Precio medio por día de la semana frente a la media de lunes a viernes
     // (Sprint 08, fase 4). Se recalculan una vez al año con el script.
     { cifra: '2 %', fuente: `lunes (+2 %) y jueves (−2 %), ${PERIODO_MANANA}` },
-    { cifra: '28 %', fuente: `sábado y domingo (−28 %), ${PERIODO_MANANA}` },
-    // No es un dato: un consejo de carga.
-    { cifra: '80%', fuente: 'consejo de carga del coche eléctrico, no un dato' }
+    { cifra: '28 %', fuente: `sábado y domingo (−28 %), ${PERIODO_MANANA}` }
   ]
 };
 
@@ -216,6 +215,75 @@ test('mañana enlaza de forma visible a ESIOS y a OMIE', () => {
       `falta un enlace visible a ${domain}`
     );
   }
+});
+
+// --- Mañana, exactitud (Sprint 08, fase 6) ---
+
+// Texto visible y JSON-LD: lo que leen las personas y lo que lee Google
+const mananaTexts = {
+  'texto visible': visibleText(manana),
+  'JSON-LD': JSON.stringify(jsonLdOf(manana))
+};
+
+const DIAS_POR_TEMPORADA = horaMasBarata(
+  JSON.parse(
+    readFileSync(
+      new URL('../../public/data/all_prices.json', import.meta.url),
+      'utf8'
+    )
+  )
+);
+
+test('mañana dice por temporada a qué hora es más barata la luz, con las cifras del script', () => {
+  const verano = DIAS_POR_TEMPORADA['abril-octubre'];
+  const invierno = DIAS_POR_TEMPORADA['noviembre-marzo'];
+
+  for (const [where, text] of Object.entries(mananaTexts)) {
+    // Cada cifra, con su temporada y su franja: al revés también sería falso
+    for (const frase of [
+      `de abril a octubre la hora más barata cayó casi siempre entre las 10:00 y las 18:00 (${verano.centrales} de ${verano.dias} días)`,
+      `De noviembre a marzo cayó más a menudo de madrugada, antes de las 08:00 (${invierno.madrugada} de ${invierno.dias} días), pero también muchos días entre las 10:00 y las 18:00 (${invierno.centrales})`
+    ]) {
+      assert.ok(text.includes(frase), `falta «${frase}» en el ${where}`);
+    }
+  }
+});
+
+test('mañana no presenta el cálculo del PVPC como una subasta', () => {
+  for (const [where, text] of Object.entries(mananaTexts)) {
+    assert.doesNotMatch(
+      text,
+      /segunda subasta|dos subastas|subastas diarias|subastas? (?:de |diaria de )?(?:ESIOS|Red Eléctrica)|subastas OMIE/i,
+      where
+    );
+  }
+});
+
+test('mañana no da un horario fijo de madrugada ni niega que afecte a las tarifas indexadas', () => {
+  for (const [where, text] of Object.entries(mananaTexts)) {
+    assert.doesNotMatch(
+      text,
+      /\b0?[1-7]:00\s?h?\s?(?:-|y las|a)\s?0?[2-7]:00|medianoche y las|suelen estar en la madrugada|\(madrugada\)|no te afecta: tu precio|NO te afecta\./,
+      where
+    );
+    assert.match(text, /indexada/, where);
+  }
+});
+
+test('mañana no lleva HowTo y todas las entradas de su índice existen', () => {
+  assert.deepEqual(
+    jsonLdOf(manana).filter(block => block['@type'] === 'HowTo'),
+    []
+  );
+
+  const toc = manana.match(/<ul class="toc-list">([\s\S]*?)<\/ul>/)?.[1] ?? '';
+  const anchorIds = [...toc.matchAll(/href="#([^"]+)"/g)].map(([, id]) => id);
+
+  assert.ok(anchorIds.length > 0, 'el índice está vacío');
+  assert.deepEqual(
+    anchorIds.filter(id => !manana.includes(`id="${id}"`)),
+    []
+  );
 });
 
 // --- Home, recorte (Sprint 08, fase 5) ---
