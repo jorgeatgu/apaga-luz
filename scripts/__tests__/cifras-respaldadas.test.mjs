@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cifrasRespaldadas } from '../cifras-respaldadas.mjs';
+import { cifrasRespaldadas, horaMasBarata } from '../cifras-respaldadas.mjs';
 
 // Fixture de dos semanas, del lunes 2 al domingo 15 de noviembre de 2026, con
 // pocas horas por día (el método es la media simple de las horas de cada día).
@@ -85,4 +85,33 @@ test('una hora repetida no cuenta dos veces y un día sin datos se señala', () 
   assert.deepEqual(result.diasSinDatos, ['2026-11-04']);
   assert.equal(result.porDia[0].media, 140);
   assert.equal(result.mediaLaborable, 120);
+});
+
+// Precio de cada hora del día: `base` en todas y los valores de `cambios`
+const dayByHour = (dia, base, cambios) =>
+  Array.from({ length: 24 }, (_, i) => ({
+    dia,
+    hora: `${String(i).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`,
+    precio: cambios[i] ?? base
+  }));
+
+test('cuenta por temporada en qué franja cae la hora más barata de cada día', () => {
+  const result = horaMasBarata(
+    [
+      ...dayByHour('31/03/2026', 100, { 3: 10 }), // nov-mar, 00-08
+      ...dayByHour('01/04/2026', 100, { 14: 10 }), // abr-oct, 10-18
+      ...dayByHour('02/04/2026', 100, { 7: 10, 17: 10 }), // empate: la primera
+      ...dayByHour('03/04/2026', 100, { 18: 10 }), // las 18-19 ya no cuentan
+      ...dayByHour('31/10/2026', 100, { 10: 10 }), // abr-oct, 10-18
+      ...dayByHour('31/10/2026', 100, { 2: 5 }), // día repetido: no cuenta
+      ...dayByHour('01/11/2026', 100, { 8: 10 }), // nov-mar, otra
+      ...dayByHour('02/11/2026', 100, { 12: 10 }) // fuera del periodo
+    ],
+    { desde: '2026-03-31', hasta: '2026-11-01' }
+  );
+
+  assert.deepEqual(result, {
+    'abril-octubre': { dias: 4, madrugada: 1, centrales: 2, otras: 1 },
+    'noviembre-marzo': { dias: 2, madrugada: 1, centrales: 0, otras: 1 }
+  });
 });

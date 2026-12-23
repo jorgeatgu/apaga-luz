@@ -141,7 +141,7 @@
         "name": "¿Cuál es el precio de la luz mañana hora a hora?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "El precio de la luz mañana hora a hora se publica a las 20:15 en ESIOS, tras la subasta diaria de Red Eléctrica de España. Antes, a las 13:30, OMIE adelanta el resultado de su subasta. La tabla de esta página muestra el precio de cada hora en €/kWh: desde las 13:30 con los datos de OMIE y desde las 20:15 con el precio definitivo de la tarifa PVPC."
+          "text": "El precio de la luz mañana hora a hora se publica a las 20:15 en ESIOS, cuando Red Eléctrica de España calcula la tarifa PVPC. Antes, a las 13:30, OMIE publica el resultado de su subasta. La tabla de esta página muestra el precio de cada hora en €/kWh: desde las 13:30 con los datos de OMIE y desde las 20:15 con el precio definitivo de la tarifa PVPC."
         }
       },
       {
@@ -149,7 +149,7 @@
         "name": "¿A qué hora es más barata la luz mañana?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Las horas más baratas de la luz mañana en la tarifa PVPC suelen estar en la madrugada, entre las 02:00 y las 06:00, y en las horas centrales del día cuando hay mucha producción solar. Los fines de semana y festivos nacionales todo el día es periodo valle. La hora exacta cambia cada día: la tabla de esta página, ordenada por precio, muestra primero la hora más barata de mañana."
+          "text": "Depende de la época del año. Con nuestros datos del PVPC de Península entre diciembre de 2025 y noviembre de 2026, de abril a octubre la hora más barata cayó casi siempre entre las 10:00 y las 18:00 (199 de 213 días). De noviembre a marzo cayó más a menudo de madrugada, antes de las 08:00 (84 de 151 días), pero también muchos días entre las 10:00 y las 18:00 (58). La hora exacta cambia cada día: la tabla de esta página, ordenada por precio, muestra primero la hora más barata de mañana."
         }
       },
       {
@@ -165,7 +165,7 @@
         "name": "¿Cómo se forma el precio de la luz para mañana?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "El precio de la luz del día siguiente se determina mediante dos subastas diarias. La de OMIE, a las 13:30, establece el precio base del kWh para cada hora. La de ESIOS, publicada por Red Eléctrica de España a las 20:15, añade servicios de ajuste del sistema, peajes de acceso y costes regulados. Este segundo precio es el que se aplica en la factura con tarifa PVPC."
+          "text": "El precio de la luz del día siguiente sale de la subasta diaria de OMIE, que a las 13:30 establece el precio de la energía en el mercado mayorista. Con ese resultado, Red Eléctrica de España calcula la tarifa PVPC, que incluye también los mercados de futuros, los servicios de ajuste del sistema, los peajes y los cargos, y la publica en ESIOS a las 20:15. Ese precio es el que se aplica en la factura con tarifa PVPC."
         }
       },
       {
@@ -173,7 +173,7 @@
         "name": "¿Me afecta la tarifa PVPC mañana según mi contrato?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Depende del tipo de contrato. Si tienes tarifa PVPC (mercado regulado), sí te afecta: el precio varía cada hora según las subastas diarias, así que te beneficia llevar el consumo a las horas más baratas. Si tienes una tarifa de mercado libre, no te afecta: tu precio se mantiene según lo estipulado en tu contrato."
+          "text": "Depende del tipo de contrato. Si tienes tarifa PVPC (mercado regulado), sí te afecta: el precio varía cada hora, así que te beneficia llevar el consumo a las horas más baratas. En el mercado libre depende de la tarifa: con precio fijo pagas lo que dice tu contrato, pase lo que pase con el PVPC; con una tarifa indexada sí te afecta, porque tu precio sigue cada hora al mercado mayorista, del que también parte el PVPC."
         }
       },
       {
@@ -181,7 +181,7 @@
         "name": "¿Por qué varía tanto el precio luz mañana entre días?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "El precio de la luz mañana cambia cada día porque depende de las subastas diarias del pool eléctrico. Influyen la demanda energética (los días laborables tienen mayor consumo industrial), la producción renovable (los días ventosos o soleados abaratan los precios), el precio del gas natural y los intercambios con Francia y Portugal."
+          "text": "El precio de la luz mañana cambia cada día porque depende de la subasta diaria del pool eléctrico. Influyen la demanda energética (los días laborables tienen mayor consumo industrial), la producción renovable (los días ventosos o soleados abaratan los precios), el precio del gas natural y los intercambios con Francia y Portugal."
         }
       },
       {
@@ -191,57 +191,6 @@
           "@type": "Answer",
           "text": "La tarifa PVPC (Precio Voluntario para el Pequeño Consumidor) es la tarifa regulada para potencias contratadas iguales o inferiores a 10 kW. Con esta tarifa el precio de la luz varía cada hora, por lo que consultar el precio de la luz mañana te ayuda a planificar tu consumo y ahorrar."
         }
-      }
-    ]
-  }
-  </script>
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "HowTo",
-    "name": "Cómo interpretar el precio de la luz para mañana",
-    "description": "Guía práctica para entender y aprovechar la información sobre precios de la electricidad del día siguiente y maximizar tu ahorro",
-    "totalTime": "PT10M",
-    "estimatedCost": {
-      "@type": "MonetaryAmount",
-      "currency": "EUR",
-      "value": "0"
-    },
-    "tool": {
-      "@type": "HowToTool",
-      "name": "Dispositivo con acceso a Internet"
-    },
-    "step": [
-      {
-        "@type": "HowToStep",
-        "name": "Consulta la tabla de precios",
-        "text": "Revisa la tabla de precios por hora para identificar las franjas más económicas y más caras del día siguiente.",
-        "url": "https://www.apaga-luz.com/precio-luz-manana/#tabla-precios"
-      },
-      {
-        "@type": "HowToStep",
-        "name": "Identifica las horas valle",
-        "text": "Localiza las horas con precios más bajos (generalmente durante la madrugada y algunas horas del mediodía).",
-        "url": "https://www.apaga-luz.com/precio-luz-manana/#hora-mas-barata"
-      },
-      {
-        "@type": "HowToStep",
-        "name": "Planifica el uso de electrodomésticos",
-        "text": "Programa el uso de electrodomésticos de alto consumo (lavadora, secadora, lavavajillas) en las horas más económicas.",
-        "url": "https://www.apaga-luz.com/precio-luz-manana/#mejores-horas-electrodomesticos"
-      },
-      {
-        "@type": "HowToStep",
-        "name": "Evita las horas punta",
-        "text": "Minimiza el consumo energético durante las horas con tarifas más elevadas (generalmente por la tarde-noche).",
-        "url": "https://www.apaga-luz.com/precio-luz-manana/#hora-mas-barata"
-      },
-      {
-        "@type": "HowToStep",
-        "name": "Calcula tu ahorro potencial",
-        "text": "Estima cuánto puedes ahorrar mensualmente trasladando tu consumo a las horas más económicas.",
-        "url": "https://www.apaga-luz.com/precio-luz-manana/#planificar-consumo-manana"
       }
     ]
   }
@@ -662,7 +611,7 @@
 
         <h2 id="tabla-precios" class="section-subtitle">¿Cuál es el precio de la luz mañana hora a hora?</h2>
         <p class="post-text">
-          El <strong>precio de la luz mañana hora a hora</strong> se publica a las 20:15 en ESIOS, tras la subasta diaria de Red Eléctrica de España. A las 13:30 OMIE adelanta el resultado de su subasta. La tabla muestra el precio de cada hora en €/kWh, marcando horas valle, llano y punta para que puedas planificar tu consumo; puedes ordenarla por precio o por hora.
+          El <strong>precio de la luz mañana hora a hora</strong> se publica a las 20:15 en ESIOS, cuando Red Eléctrica de España calcula la tarifa PVPC. Antes, a las 13:30, OMIE publica el resultado de su subasta. La tabla muestra el precio de cada hora en €/kWh, marcando horas valle, llano y punta para que puedas planificar tu consumo; puedes ordenarla por precio o por hora.
         </p>
 
         <p class="post-text">
@@ -687,13 +636,14 @@
         <section id="hora-mas-barata" class="planning-section container-cheap">
           <h2 class="section-subtitle">¿A qué hora es más barata la luz mañana?</h2>
           <p class="post-text">
-            Las horas más baratas de la <strong>luz mañana</strong> en la tarifa PVPC suelen estar en la madrugada, entre las 02:00 y las 06:00, y en las horas centrales del día cuando hay mucha producción solar. Los fines de semana y festivos nacionales todo el día es periodo valle. La hora exacta cambia cada día: la tabla de arriba, ordenada por precio, muestra primero la hora más barata de mañana.
+            Depende de la época del año. Con nuestros datos del PVPC de Península entre diciembre de 2025 y noviembre de 2026, de abril a octubre la hora más barata cayó casi siempre entre las 10:00 y las 18:00 (199 de 213 días). De noviembre a marzo cayó más a menudo de madrugada, antes de las 08:00 (84 de 151 días), pero también muchos días entre las 10:00 y las 18:00 (58). La hora exacta cambia cada día: la tabla de arriba, ordenada por precio, muestra primero la hora más barata de mañana.
           </p>
-          <p class="post-text">Aunque varía diariamente, por franjas las horas más baratas suelen ser:</p>
+          <p class="post-text">No es lo mismo que el <strong>periodo valle</strong>, la franja de la tarifa regulada con los peajes y cargos más bajos. Que una hora sea valle no significa que sea la más barata del día. El periodo valle es:</p>
           <ul>
-            <li><strong>De lunes a viernes:</strong> Entre las 00:00h y las 08:00h</li>
-            <li><strong>Fines de semana y festivos:</strong> Durante las 24 horas del día</li>
+            <li><strong>De lunes a viernes:</strong> de 00:00 a 08:00</li>
+            <li><strong>Fines de semana y festivos nacionales:</strong> las 24 horas</li>
           </ul>
+          <p class="post-text">Si quieres repartir la lavadora, el lavavajillas o la carga del coche, mira las <a href="/noticias/mejores-horas-electrodomesticos/">mejores horas para usar electrodomésticos</a>.</p>
         </section>
 
         <div class="toc">
@@ -703,8 +653,6 @@
             <li><a href="#hora-mas-barata">¿A qué hora es más barata la luz mañana?</a></li>
             <li><a href="#cuando-se-publica">¿Cuándo se publica el precio de mañana?</a></li>
             <li><a href="#comparativa-precios">Precio de hoy frente al de mañana</a></li>
-            <li><a href="#mejores-horas-electrodomesticos">Mejores horas para electrodomésticos</a></li>
-            <li><a href="#planificar-consumo-manana">Cómo planificar tu consumo</a></li>
             <li><a href="#estrategia-consumo">Tendencias por día de la semana</a></li>
             <li><a href="#subastas-explicacion">¿Cómo se fijan los precios?</a></li>
             <li><a href="#mercado-libre-regulado">¿Me afecta según mi tarifa?</a></li>
@@ -713,7 +661,7 @@
         </div>
 
         <p class="post-text">
-          Consulta el <strong>precio luz mañana</strong> hora a hora para saber exactamente cuáles son las horas más baratas y organizar tu consumo eléctrico de manera eficiente. Esta <strong>previsión del precio luz mañana</strong> te permite <strong>programar electrodomésticos en horas valle</strong> y ahorrar en tu factura. Los datos del <strong>precio luz mañana</strong> se actualizan diariamente con información oficial de las subastas OMIE y ESIOS.
+          Consulta el <strong>precio luz mañana</strong> hora a hora para saber exactamente cuáles son las horas más baratas y organizar tu consumo eléctrico de manera eficiente. Esta <strong>previsión del precio luz mañana</strong> te permite <strong>programar electrodomésticos en las horas más baratas</strong> y ahorrar en tu factura. Los datos del <strong>precio luz mañana</strong> se actualizan diariamente con información oficial de OMIE y ESIOS.
         </p>
 
         <section id="cuando-se-publica" class="planning-section container-cheap">
@@ -722,15 +670,15 @@
             El precio de la luz de mañana se publica en dos momentos. A las 13:30 llega el resultado de la subasta diaria de <a href="https://www.omie.es/">OMIE</a> (Operador del Mercado Ibérico de Energía), un primer avance hora a hora. A las 20:15 Red Eléctrica de España publica en <a href="https://www.esios.ree.es/es/pvpc">ESIOS</a> el precio definitivo de la tarifa PVPC, con los servicios de ajuste, peajes y costes regulados incluidos.
           </p>
           <div class="price-highlight">
-            <p><strong>DATO IMPORTANTE:</strong> La <strong>tarifa PVPC mañana</strong> se actualiza dos veces al día:</p>
+            <p><strong>DATO IMPORTANTE:</strong> El precio de mañana de esta página se actualiza dos veces al día:</p>
             <ul>
               <li>A las <strong>13:30h</strong>: Primera estimación del pool eléctrico (subasta OMIE)</li>
-              <li>A las <strong>20:15h</strong>: Precio definitivo de la tarifa PVPC mañana (subasta ESIOS de Red Eléctrica de España)</li>
+              <li>A las <strong>20:15h</strong>: Precio definitivo de la tarifa PVPC mañana (Red Eléctrica de España, en ESIOS)</li>
             </ul>
             <p>Entre las 13:30h y las 20:15h la tabla de esta página muestra los precios de la subasta OMIE; desde las 20:15h, los definitivos de la <strong>tarifa PVPC mañana</strong>.</p>
           </div>
           <p class="post-text post-warning">
-            <strong>IMPORTANTE:</strong> Si visitas esta página entre las 13:30 y las 20:15 verás el precio de la luz de mañana con los datos de la subasta del Operador del Mercado Ibérico de la Electricidad (OMIE). Si la visitas entre las 20:15 y las 00:00 vas a ver el precio definitivo de la subasta de ESIOS de Red Eléctrica de España para tu tarifa de energía. Así que desde la 13:30 podrás ver el precio de la luz mañana.
+            <strong>IMPORTANTE:</strong> Si visitas esta página entre las 13:30 y las 20:15 verás el precio de la luz de mañana con los datos de la subasta del Operador del Mercado Ibérico de Energía (OMIE). Si la visitas entre las 20:15 y las 00:00 vas a ver el precio definitivo de la tarifa PVPC, que Red Eléctrica de España publica en ESIOS. Así que desde la 13:30 podrás ver el precio de la luz mañana.
           </p>
         </section>
 
@@ -742,7 +690,6 @@
               <p>Comparar el <strong>precio luz mañana</strong> con el de hoy te permite identificar tendencias y planificar mejor tu consumo. Las diferencias pueden ser significativas:</p>
               <ul>
                 <li><strong>Variaciones precio medio:</strong> Entre días laborables el precio medio apenas cambia: entre diciembre de 2025 y noviembre de 2026, el lunes fue un 2&nbsp;% más caro que la media de lunes a viernes y el jueves un 2&nbsp;% más barato</li>
-                <li><strong>Horas valle más económicas:</strong> Los fines de semana suelen ofrecer mejores precios en madrugada</li>
                 <li><strong>Entre semana y fin de semana:</strong> Ahí está la gran diferencia: el sábado y el domingo salieron un 28&nbsp;% más baratos que la media de lunes a viernes (ver <a href="#estrategia-consumo">qué días es más barata la luz</a>)</li>
               </ul>
             </div>
@@ -763,61 +710,8 @@
         <section id="precio-luz-manana-estrategia" class="planning-section container-cheap">
           <h2 class="section-subtitle">¿Por qué conviene consultar el precio de la luz mañana?</h2>
           <p class="post-text">
-            Conocer el <strong>precio luz mañana</strong> con antelación te permite implementar una estrategia de ahorro energético efectiva. La previsión PVPC oficial, actualizada diariamente a las 20:15h, te da la oportunidad de planificar tu consumo eléctrico y <strong>reducir tu factura</strong> programando electrodomésticos en las horas valle más económicas.
+            Conocer el <strong>precio luz mañana</strong> con antelación te permite implementar una estrategia de ahorro energético efectiva. La previsión PVPC oficial, actualizada diariamente a las 20:15h, te da la oportunidad de planificar tu consumo eléctrico y <strong>reducir tu factura</strong> programando electrodomésticos en las horas más baratas.
           </p>
-        </section>
-
-        <section id="mejores-horas-electrodomesticos" class="planning-section container-cheap">
-          <h2 class="section-subtitle">¿A qué hora poner los electrodomésticos mañana?</h2>
-          <div class="planning-grid">
-            <div class="planning-item">
-              <h3>Electrodomésticos de alto consumo</h3>
-              <p>Conocer las horas valle electricidad para mañana te permite programar los electrodomésticos más costosos:</p>
-              <ul>
-                <li><strong>Lavadora (1.5-2.5 kWh):</strong> Programa entre las 2:00-6:00h para máximo ahorro. Los ciclos largos aprovechan mejor las horas baratas continuas.</li>
-                <li><strong>Secadora (2-3 kWh):</strong> Ideal combinada con lavadora en horario valle. Evita usarla en horas punta donde puede costar el doble.</li>
-                <li><strong>Lavavajillas (1-1.5 kWh):</strong> Programa el ciclo nocturno entre las 1:00-5:00h. El eco-mode es perfecto para aprovechar tarifas económicas.</li>
-                <li><strong>Horno eléctrico (1.5-2 kWh):</strong> Cocina por lotes durante las 2-3 horas más baratas y conserva alimentos.</li>
-              </ul>
-            </div>
-            <div class="planning-item">
-              <h3>Carga de vehículos y sistemas eléctricos</h3>
-              <p>Los sistemas de mayor consumo requieren planificación específica para el día siguiente:</p>
-              <ul>
-                <li><strong>Coche eléctrico (7-20 kWh):</strong> Programa la carga entre medianoche y las 7:00h. Configura el 80% de carga en horas valle.</li>
-                <li><strong>Calentador eléctrico (1-2.5 kWh/hora):</strong> Actívalo 3-4 horas en periodo valle para tener agua caliente todo el día.</li>
-                <li><strong>Bomba de calor (2-4 kWh/hora):</strong> Pre-climatiza la vivienda durante horas baratas antes del despertar.</li>
-                <li><strong>Sistemas de climatización:</strong> Usa temporizadores para aprovechar el precio más bajo de madrugada.</li>
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        <section id="planificar-consumo-manana" class="planning-section container-cheap">
-          <h2 class="section-subtitle">¿Cómo planificar tu consumo con el precio de la luz mañana?</h2>
-          <div class="planning-grid">
-            <div class="planning-item">
-              <h3>Metodología de planificación paso a paso</h3>
-              <p>Conocer el <strong>precio luz mañana</strong> te permite desarrollar un sistema eficaz para planificar tu consumo eléctrico y maximizar el ahorro diario:</p>
-              <ol>
-                <li><strong>Consulta a las 20:30h:</strong> Revisa los precios definitivos después de la actualización oficial</li>
-                <li><strong>Identifica las 6 mejores horas:</strong> Anota las horas con tarifas más bajas para electrodomésticos</li>
-                <li><strong>Programa dispositivos:</strong> Configura temporizadores en lavadora, lavavajillas y calentador</li>
-                <li><strong>Planifica actividades:</strong> Ajusta horarios de cocina, plancha y limpieza a horas económicas</li>
-                <li><strong>Evita horas caras:</strong> Marca las 3 horas más costosas para reducir consumo al mínimo</li>
-              </ol>
-            </div>
-            <div class="planning-item">
-              <h3>Herramientas y recursos para optimizar</h3>
-              <p>Aprovecha estas herramientas para mejorar tu estrategia de ahorro energético:</p>
-              <ul>
-                <li><strong>Apps domóticas:</strong> Integra enchufes inteligentes que se activen automáticamente en horas valle</li>
-                <li><strong>Calendario semanal:</strong> Crea rutinas fijas para cada día según patrones históricos de precios</li>
-                <li><strong>Alertas móviles:</strong> Configura recordatorios para consultar precios y programar electrodomésticos</li>
-                <li><strong>Control familiar:</strong> Coordina con otros miembros del hogar los horarios de mayor consumo</li>
-              </ul>
-            </div>
-          </div>
         </section>
 
         <section id="estrategia-consumo" class="planning-section container-cheap">
@@ -868,25 +762,25 @@
         <article id="subastas-explicacion">
           <h2 class="post-title">¿Cómo se forma el precio de la luz para mañana?</h2>
           <p class="post-text">
-            La <strong>tarifa eléctrica del día siguiente</strong> se determina mediante dos subastas diarias:
+            La <strong>tarifa eléctrica del día siguiente</strong> se forma en dos pasos, y solo el primero es una subasta:
           </p>
 
           <ol>
             <li>
-              <strong>Primera subasta (13:30h):</strong> Realizada por el Operador del Mercado Ibérico de la Electricidad (OMIE). Esta es la conocida subasta del <strong>pool eléctrico</strong> del mercado mayorista, que establece el precio base del kWh para cada hora del día siguiente. Este precio es orientativo.
+              <strong>Subasta de OMIE (13:30h):</strong> El Operador del Mercado Ibérico de Energía publica el resultado de la subasta del <strong>pool eléctrico</strong>, que establece el precio de la energía en el mercado mayorista para el día siguiente. Para tu factura es orientativo: faltan los demás costes.
             </li>
             <li>
-              <strong>Segunda subasta (20:15h):</strong> Publicada por <strong>Red Eléctrica de España</strong> en la web ESIOS. En esta subasta se añaden costes adicionales:
+              <strong>Cálculo del PVPC (20:15h):</strong> <strong>Red Eléctrica de España</strong> calcula la tarifa regulada con la fórmula del <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2014-3376">Real Decreto 216/2014</a> y la publica en ESIOS. Además del resultado de OMIE, incluye:
               <ul>
-                <li>Servicios de ajuste del sistema</li>
-                <li>Peajes de acceso y conexión</li>
-                <li>Costes regulados que se añaden a la tarifa de energía</li>
+                <li>El precio de los mercados de futuros</li>
+                <li>Los servicios de ajuste del sistema</li>
+                <li>Los peajes y los cargos regulados</li>
               </ul>
             </li>
           </ol>
 
           <p class="post-text">
-            El precio que mostramos en esta página proviene de la segunda subasta y es el que realmente se aplicará a tu factura si estás en el mercado regulado. Actualizamos esta información diariamente en cuanto está disponible para ayudarte a <strong>optimizar tu gasto energético</strong> del día siguiente.
+            Desde las 20:15 esta página muestra el PVPC definitivo, el que se aplica a tu factura si estás en el mercado regulado. Actualizamos esta información diariamente en cuanto está disponible para ayudarte a <strong>optimizar tu gasto energético</strong> del día siguiente.
           </p>
 
           <h2 id="mercado-libre-regulado">¿Me afecta la tarifa PVPC mañana según mi contrato?</h2>
@@ -895,13 +789,13 @@
           </p>
 
           <div class="price-highlight">
-            <p><strong>Si tienes tarifa PVPC (mercado regulado):</strong> SÍ te afecta. La <strong>tarifa PVPC mañana</strong> varía cada hora según las subastas diarias del pool eléctrico, por lo que te beneficiará ajustar tu consumo a las horas más baratas.</p>
+            <p><strong>Si tienes tarifa PVPC (mercado regulado):</strong> SÍ te afecta. La <strong>tarifa PVPC mañana</strong> varía cada hora, por lo que te beneficiará ajustar tu consumo a las horas más baratas.</p>
 
-            <p><strong>Si tienes tarifa de mercado libre:</strong> NO te afecta. Tu precio se mantiene fijo según lo estipulado en tu contrato, independientemente de las fluctuaciones de la tarifa PVPC mañana.</p>
+            <p><strong>Si tienes tarifa de mercado libre:</strong> depende de cuál. Con <strong>precio fijo</strong> pagas lo que dice tu contrato, pase lo que pase con el PVPC. Con una <strong>tarifa indexada</strong> sí te afecta: tu precio sigue cada hora al mercado mayorista, del que también parte el PVPC. En la <a href="/noticias/guia-tipos-tarifas-electricas-2026/">guía de tipos de tarifas eléctricas</a> puedes ver cuál es la tuya.</p>
           </div>
 
           <p class="post-text">
-            Por este motivo, si tienes contrato en el mercado regulado, merece la pena consultar diariamente las <strong>tarifas eléctricas del próximo día</strong> y planificar tu consumo en consecuencia, especialmente para electrodomésticos de alto consumo como lavadoras, secadoras o lavavajillas.
+            Por este motivo, si estás en el mercado regulado o tienes una tarifa indexada, merece la pena consultar diariamente las <strong>tarifas eléctricas del próximo día</strong> y planificar tu consumo en consecuencia, especialmente para electrodomésticos de alto consumo como lavadoras, secadoras o lavavajillas.
           </p>
 
           <h2 id="preguntas-frecuentes">Preguntas frecuentes sobre el precio de la luz mañana</h2>
@@ -929,7 +823,7 @@
                 <li>Los días con mucho viento abaratan el precio por la mayor producción eólica</li>
                 <li>Alta producción solar en horario de mediodía abarata esas franjas</li>
                 <li>La producción hidráulica estabiliza precios durante picos de demanda</li>
-                <li>Mayor penetración renovable = precios más bajos y menos volátiles</li>
+                <li>Cuanta más producción renovable, más bajos tienden a ser los precios</li>
               </ul>
             </div>
 
@@ -952,10 +846,9 @@
                 Para optimizar el uso de <strong>calefacción eléctrica</strong> según los precios de mañana:
               </p>
               <ul>
-                <li><strong>Pre-calientar:</strong> Entre las 5:00-7:00h en horas valle antes del despertar</li>
+                <li><strong>Precalentar:</strong> En las horas más baratas de la tabla que caigan antes de cuando necesitas la casa caliente</li>
                 <li><strong>Evitar:</strong> Horas punta entre 18:00-22:00h cuando es más costosa</li>
-                <li><strong>Bombas de calor:</strong> Funcionan más eficientemente en horas de menor demanda</li>
-                <li><strong>Acumuladores nocturnos:</strong> Cargar durante las horas más económicas (madrugada)</li>
+                <li><strong>Acumuladores nocturnos:</strong> Cargarlos en las horas más baratas de la tabla; en invierno suelen ser de madrugada, pero no siempre</li>
               </ul>
             </div>
 
@@ -966,8 +859,8 @@
               </p>
               <ol>
                 <li>Identifica tu consumo en kWh por electrodoméstico principal</li>
-                <li>Calcula la diferencia entre hora punta y valle con la tabla de precios</li>
-                <li>Multiplica por tus kWh trasladados a horas baratas</li>
+                <li>Calcula con la tabla la diferencia entre la hora en la que consumes ahora y la hora barata a la que lo pasarías</li>
+                <li>Multiplica esa diferencia por los kWh que cambias de hora</li>
               </ol>
             </div>
 
@@ -981,14 +874,10 @@
             <div class="faq-item">
               <h3>¿Cómo puedo consultar el precio de la luz para fechas futuras?</h3>
               <p>
-                Solo es posible conocer con certeza el precio de la luz para mañana, ya que depende de las subastas diarias. Para fechas posteriores, puedes analizar tendencias históricas en nuestra sección de <a href="/graficas/">gráficas</a>, pero no son precios definitivos.
+                Solo es posible conocer con certeza el precio de la luz para mañana, ya que depende de la subasta diaria. Para fechas posteriores, puedes analizar tendencias históricas en nuestra sección de <a href="/graficas/">gráficas</a>, pero no son precios definitivos.
               </p>
             </div>
           </div>
-
-          <p class="post-text">
-            Los datos de precios por hora nos sirven para publicar en nuestra <a href="https://www.apaga-luz.com/noticias/newsletter-precio-luz-manana/">newsletter</a> una tabla comparativa. En ella mostramos el precio de la luz para mañana y los precios históricos de años anteriores, permitiéndote comparar y entender mejor las tendencias del mercado.
-          </p>
 
           <p class="post-text">
             Hemos creado una nueva sección llamada <a href="/graficas/">gráficas</a> donde encontrarás:
