@@ -89,6 +89,72 @@ export function horaMasBarata(rows, periodo = PERIODO) {
   return seasons;
 }
 
+// Días de cada temporada cuya hora más cara empieza de 18 a 22 (tarde), y
+// diferencia media entre la hora más cara y la más barata del mismo día
+export function horaMasCara(rows, periodo = PERIODO) {
+  const seasons = { 'abril-octubre': [], 'noviembre-marzo': [] };
+
+  for (const [iso, prices] of pricesByDay(rows, periodo)) {
+    const byHour = [...prices].sort(([a], [b]) => a.localeCompare(b));
+    const max = Math.max(...prices.values());
+    const month = Number(iso.slice(5, 7));
+    seasons[
+      month >= 4 && month <= 10 ? 'abril-octubre' : 'noviembre-marzo'
+    ].push({
+      start: Number.parseInt(byHour.find(([, precio]) => precio === max)[0], 10),
+      diferencia: max - Math.min(...prices.values())
+    });
+  }
+  return Object.fromEntries(
+    Object.entries(seasons).map(([season, days]) => [
+      season,
+      {
+        dias: days.length,
+        tarde: days.filter(({ start }) => start >= 18 && start < 23).length,
+        diferencia: days.length
+          ? mean(days.map(({ diferencia }) => diferencia))
+          : null
+      }
+    ])
+  );
+}
+
+// Precio medio de lunes a viernes, por temporada, de 10 a 14 h y de 14 a 18 h:
+// media de las medias diarias de cada franja. Los festivos cuentan como el día
+// de la semana en que caen.
+export function franjasCentrales(rows, periodo = PERIODO) {
+  const empty = () => ({ '10-14': [], '14-18': [] });
+  const seasons = { 'abril-octubre': empty(), 'noviembre-marzo': empty() };
+
+  for (const [iso, prices] of pricesByDay(rows, periodo)) {
+    if (weekday(iso) > 4) continue;
+    const month = Number(iso.slice(5, 7));
+    const season =
+      seasons[month >= 4 && month <= 10 ? 'abril-octubre' : 'noviembre-marzo'];
+    for (const [franja, days] of Object.entries(season)) {
+      const [from, to] = franja.split('-').map(Number);
+      const values = [...prices]
+        .filter(([hora]) => {
+          const start = Number.parseInt(hora, 10);
+          return start >= from && start < to;
+        })
+        .map(([, precio]) => precio);
+      if (values.length) days.push(mean(values));
+    }
+  }
+  return Object.fromEntries(
+    Object.entries(seasons).map(([season, franjas]) => [
+      season,
+      Object.fromEntries(
+        Object.entries(franjas).map(([franja, days]) => [
+          franja,
+          days.length ? mean(days) : null
+        ])
+      )
+    ])
+  );
+}
+
 export function cifrasRespaldadas(rows, { desde, hasta } = PERIODO) {
   const hours = pricesByDay(rows, { desde, hasta });
 
@@ -172,6 +238,28 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(
       `${season.padEnd(16)} ${n.dias} días: ${n.madrugada} de 00 a 08 h, ` +
         `${n.centrales} de 10 a 18 h, ${n.otras} a otras horas`
+    );
+  }
+
+  console.log('\nHora más cara del día, por temporada:');
+  for (const [season, n] of Object.entries(
+    horaMasCara(rows, { desde, hasta })
+  )) {
+    console.log(
+      `${season.padEnd(16)} ${n.dias} días: ${n.tarde} de 18 a 23 h; ` +
+        `diferencia media con la más barata, ${fmt(n.diferencia / 1000, 3)} €/kWh`
+    );
+  }
+
+  console.log('\nPrecio medio de lunes a viernes en las horas centrales:');
+  for (const [season, franjas] of Object.entries(
+    franjasCentrales(rows, { desde, hasta })
+  )) {
+    console.log(
+      `${season.padEnd(16)} ` +
+        Object.entries(franjas)
+          .map(([franja, media]) => `${franja} h: ${fmt(media / 1000, 3)} €/kWh`)
+          .join('; ')
     );
   }
 }
