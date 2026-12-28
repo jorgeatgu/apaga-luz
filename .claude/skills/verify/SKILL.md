@@ -25,7 +25,6 @@ sus horas. Antes provoca un error para comprobar que lo detecta.
 Mira si ya fallaba en `main` antes de tocar nada. Conocidos el 2026-12-28:
 
 - `/graficas/`: `Unexpected token '<'` y `MNaN` en un `<path>`. Lo arregla la fase 1 del Sprint 09.
-- `/horas-baratas-luz/` en móvil: `.consumption-table` se sale 33 px.
 
 Quien los arregle, que borre su línea. Un fallo que no está aquí es del cambio hasta que se demuestre lo
 contrario.

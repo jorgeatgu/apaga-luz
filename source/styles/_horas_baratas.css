@@ -1421,6 +1421,42 @@
   .device-card {
     margin-bottom: 20px;
   }
+
+  /* Tres columnas no caben a 320 px con letra legible: cada fila se apila */
+  .consumption-table {
+    position: relative;
+  }
+
+  .consumption-table,
+  .consumption-table tbody,
+  .consumption-table tbody tr,
+  .consumption-table td {
+    display: block;
+  }
+
+  .consumption-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .consumption-table tbody tr {
+    padding: 12px 15px;
+  }
+
+  .consumption-table td {
+    padding: 2px 0;
+  }
+
+  .consumption-table td:nth-child(2):before {
+    content: 'Consumo aproximado: ';
+  }
+
+  .consumption-table td:nth-child(3):before {
+    content: 'Recomendación: ';
+  }
 }
 
 @media print {
